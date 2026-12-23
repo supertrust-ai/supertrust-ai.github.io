@@ -1,0 +1,6 @@
+_shots/
+__pycache__/
+*.png
+!assets/**/*.png
+!docs/**/*.png
+_review/
