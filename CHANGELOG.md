@@ -6,6 +6,22 @@
 
 ---
 
+## 2026-12-28　短網址 /b/、/a/
+- **改了什麼**：新增兩個短網址頁（`build.py` 的 `SHORT` 表產生 `docs/b/index.html`、`docs/a/index.html`），點了立刻轉到 `consult.html` 並帶上固定 utm；`?c=` 的值帶成 `utm_content`，其他參數（例如 fbclid）原樣帶過去。預覽卡（og 標籤）跟 `consult.html` 相同；頁面 noindex、不進 sitemap。
+
+  | 短網址 | 用途代號 | 轉到 |
+  |---|---|---|
+  | `/b/` | B 線 | `consult.html?utm_source=fb_b&utm_medium=messenger&utm_campaign=c1` |
+  | `/b/?c=<編號>` | B 線＋編號 | 同上＋`&utm_content=<編號>` |
+  | `/a/` | A 線 | `consult.html?utm_source=fb_a&utm_medium=messenger&utm_campaign=zq_site` |
+  | `/a/?c=<編號>` | A 線＋編號 | 同上＋`&utm_content=zq<編號>`（已經是 zq 開頭就不重複加） |
+- **為什麼**：原本的連結太長。
+- **影響**：落地後的網址與表單備註裡的來源段跟長連結完全一樣（本機與線上實測）。新增短碼：在 `SHORT` 加一列 → build → commit → push。
+- **還原**：`git revert` 這個 commit（短網址頁消失，長連結照常可用）。
+
+## 2026-12-28　首頁「方案重點」文案
+- **改了什麼**：方案重點改為 6 點（合法立案當舖、利率 2.5% 照規定／免代辦費、免留車、免抵押／信用不良、已經有借也可以評估／北中南皆有實體店面／可提前還款，無違約金／分 24 期月繳）；常見問題的留車題改寫、新增「可以提前還款嗎？」；適用狀況加「已經有借款」；首頁描述同步。commit `30d8df5`。
+- **還原**：`git revert 30d8df5`。
 ## 2026-12-23　網址改為 https://supertrust-ai.github.io/
 - **改了什麼**：網站搬到組織網站，網址改成根路徑 `https://supertrust-ai.github.io/`（canonical、og:url、sitemap、robots、JSON-LD 都跟著換）；產出資料夾由 `site/` 改為 `docs/`，Pages 改為「從分支部署：main /docs」，不再使用 Actions workflow。版本庫從單一初始 commit 重新開始，以下各條附的 commit 編號屬於搬遷前的版本庫。
 - **為什麼**：網址更短、不帶多餘路徑。

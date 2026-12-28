@@ -386,6 +386,34 @@ if(v){{track('generate_lead',Object.assign({{currency:'TWD',value:1}},v));}}}});
 {"".join(f"<h2>{h}</h2><p>{t}</p>" for h, t in items)}<p class="meta">最後更新：{TODAY}</p></article></div>'''
     W("privacy.html", page("privacy.html", f"隱私權與個資告知｜{B}", f"{B}個人資料蒐集、處理及利用告知事項與隱私權政策。", body, mcta=False))
 
+    # ===== 短網址（2026-12-28）：/b/、/a/ → consult.html＋固定 utm；?c=xxx 帶成 utm_content（前面可加固定字首）；其他參數（如 fbclid）原樣帶過去 =====
+    # 代號用中性字：B 線、A 線；對照表見 README。新增短碼就在 SHORT 加一列，重新 build。
+    SHORT = {
+        "b": dict(q=[("utm_source", "fb_b"), ("utm_medium", "messenger"), ("utm_campaign", "c1")], cpre=""),       # B 線（c=廣告編號）
+        "a": dict(q=[("utm_source", "fb_a"), ("utm_medium", "messenger"), ("utm_campaign", "zq_site")], cpre="zq"),  # A 線（c=對話編號，前面自動加 zq）
+    }
+    og_tags = ('<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="' + B + '">\n'
+               '<meta property="og:title" content="預約真人顧問｜免費諮詢｜' + B + '"><meta property="og:description" content="線上預約真人顧問，免費評估合法當舖借款。滿 20 歲、有工作即可評估，初步評估不查聯徵，聽完條件再決定。">\n'
+               '<meta property="og:url" content="' + C.SITE_URL + '/consult.html"><meta property="og:image" content="' + C.SITE_URL + '/assets/img/hero-consult.jpg">\n'
+               '<meta name="twitter:card" content="summary_large_image">')
+    for code, s in SHORT.items():
+        fixed = "&".join(k + "=" + v for k, v in s["q"])
+        js = ("(function(){try{var F=" + json.dumps(dict(s["q"])) + ",P=" + json.dumps(s["cpre"]) +
+              ",q=new URLSearchParams(location.search),o=new URLSearchParams();for(var k in F)o.set(k,F[k]);"
+              "var c=(q.get('c')||'').replace(/^\\s+|\\s+$/g,'');if(c)o.set('utm_content',(P&&c.indexOf(P)!==0?P:'')+c);"
+              "q.forEach(function(v,k){if(k!=='c'&&!o.has(k))o.append(k,v)});"
+              "location.replace('/consult.html?'+o.toString()+location.hash)}catch(e){location.replace('/consult.html?" + fixed + "')}})();")
+        short_html = ('<!doctype html>\n<html lang="zh-Hant-TW"><head><meta charset="utf-8">\n'
+                      '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                      '<title>預約真人顧問｜免費諮詢｜' + B + '</title>\n<meta name="robots" content="noindex">\n'
+                      '<link rel="canonical" href="' + C.SITE_URL + '/consult.html">\n' + og_tags + '\n'
+                      '<script>' + js + '</script>\n'
+                      '<noscript><meta http-equiv="refresh" content="0;url=/consult.html?' + fixed + '"></noscript>\n'
+                      '<style>body{font-family:sans-serif;text-align:center;padding:40px 16px;color:#102c54}</style>\n'
+                      '</head><body><p>正在前往預約頁…</p><p><a href="/consult.html?' + fixed + '">沒有自動跳轉請點這裡</a></p></body></html>\n')
+        os.makedirs(os.path.join(OUT, code), exist_ok=True)
+        W(code + "/index.html", short_html)
+
     # ===== 404 =====
     W("404.html", page("404.html", f"找不到頁面｜{B}", "找不到頁面", f'<section><div class="wrap" style="text-align:center"><h1 class="h2" style="justify-content:center">找不到這個頁面</h1><p><a class="btn" href="{BASEPRE}index.html">回首頁</a></p></div></section>', noindex=True))
 
