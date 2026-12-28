@@ -34,6 +34,7 @@ def ic(name):
         "lock": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
         "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
         "search": '<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+        "pin": '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
     }[name]
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{P}</svg>'
 
@@ -249,16 +250,17 @@ def build():
     faq = [("這是什麼樣的借款？", "這是合法當舖的借款，利息公開、皆為低利息。由我們媒合全台合法立案的當舖，條件與費用都會先說清楚。"),
            ("什麼條件可以申請？", "滿 20 歲、有工作就可以幫您評估。信用小白、遲繳、協商中、信用不良、八大行業、無薪轉勞保，都可以先評估看看。"),
            ("每月要繳多少？", "以月利率 2.5%、分 24 期本息平均攤還試算：借 5 萬每月約 2,796 元，借 10 萬每月約 5,591 元，24 期繳完本金就全部還清。實際金額、利率與期數依合作當舖核定為準。"),
-           ("需要留車或抵押嗎？", "可以評估免留車、免抵押的方案。實際條件依您的狀況與合作當舖評估結果而定。"),
+           ("需要留車或抵押嗎？", "免代辦費、免留車、免抵押。實際條件依合作當舖評估結果而定。"),
+           ("可以提前還款嗎？", "可以提前還款，無違約金。"),
            ("填表會查聯徵嗎？", "初步評估不查聯徵、不留紀錄。評估免費，聽完條件再決定要不要辦。"),
            ("要先付費或交存摺嗎？", "不用。我們不會在撥款前向您收取任何費用，也不會要求您交付存摺、提款卡或密碼；有人這樣要求，請撥 165 反詐騙專線查證。")]
     body = hero_form("hero-debt.jpg", "全台合法當舖媒合", "困難件、棘手件都可以評估<br>借 10 萬，月繳 5,591 元<sup>※</sup>", [("shield", "合法當舖，立案依法經營"), ("lock", "不查聯徵，初步評估不留紀錄"), ("phone", "免費評估，聽完條件再決定")], note=C.RATE_NOTE)
-    tags = ["信用小白", "遲繳", "無薪轉勞保", "協商中", "信用不良", "八大行業", "銀行辦不下來"]
+    tags = ["信用小白", "遲繳", "無薪轉勞保", "協商中", "信用不良", "已經有借款", "八大行業", "銀行辦不下來"]
     body += f'''<section class="warn-band"><div class="wrap"><p>這是<b>合法當舖</b>的借款，利息公開、皆為低利息。</p></div></section>
 <section><div class="wrap"><h2 class="h2">銀行辦不下來、到處借不到怎麼辦？</h2><p class="intro">這些情況都可以先評估看看：</p>
 <div class="tags">{"".join(f'<span>{t}</span>' for t in tags)}</div>
 <div class="grid g2 who"><div class="card"><b>滿 20 歲、有工作，就可以幫您評估</b></div><div class="card"><b>全程專人協助，幫您找適合的合法當舖</b></div></div></div></section>
-<section class="alt"><div class="wrap"><h2 class="h2">方案重點</h2><div class="grid g4">{"".join(f'<div class="card icon-card">{ic(i)}<b>{t}</b><span>{x}</span></div>' for i, t, x in [("shield", "合法當舖", "全台合法立案當舖，月利率 2.5%"), ("hand", "可免留車、免抵押", "依您的狀況評估合適方案"), ("calendar", "分 24 期月繳", "本息平均攤還，繳完本金全部還清"), ("users", "全程專人協助", "AI 初步分析＋真人顧問說明條件")])}</div></div></section>
+<section class="alt"><div class="wrap"><h2 class="h2">方案重點</h2><div class="grid g3">{"".join(f'<div class="card icon-card">{ic(i)}<b>{t}</b><span>{x}</span></div>' for i, t, x in [("shield", "合法立案當舖", "利率 2.5% 照規定走，不會亂收"), ("coins", "免代辦費、免留車、免抵押", "借款前條件都先說清楚"), ("file-check", "信用不良、已經有借也可以評估", "協商、八大、無薪轉也可以先問"), ("pin", "北中南皆有實體店面", "全台合法當舖就近服務"), ("clock", "可提前還款，無違約金", "手頭寬裕可以提早還清"), ("calendar", "分 24 期月繳", "借 10 萬每月 5,591 元、借 5 萬每月 2,796 元")])}</div></div></section>
 <section><div class="wrap"><h2 class="h2">5 萬、10 萬方案月繳表</h2>{pay_table()}
 <p class="rate-note">※ {C.RATE_NOTE}</p></div></section>
 <section class="alt"><div class="wrap"><h2 class="h2">適不適合，先看這裡</h2><div class="grid g2">
@@ -268,7 +270,7 @@ def build():
 <section><div class="wrap"><h2 class="h2">借款知識</h2><div class="grid g2">{"".join(f'<a class="art" href="articles/{a["slug"]}.html"><img src="assets/img/{a["img"]}" alt="{a["title"]}" loading="lazy" width="200" height="150"><div><span class="tag">{a["cat"]}</span><h3>{a["title"]}</h3><p>{a["desc"]}</p></div></a>' for a in ARTICLES[:6])}</div><p style="text-align:center;margin-top:16px"><a class="btn ghost" href="knowledge.html">看全部借款知識</a></p></div></section>
 <section class="alt"><div class="wrap"><h2 class="h2">常見問題（FAQ）</h2>{faq_html(faq)}</div></section>
 <section><div class="wrap">{cta_band("免費評估，聽完條件再決定要不要辦", "初步評估不查聯徵、不留紀錄，專人依您選的時段聯繫。", "立即免費評估")}</div></section>'''
-    W("index.html", page("index.html", f"合法當舖借款媒合｜10萬月繳5,591元｜{B}", "全台合法立案當舖借款媒合，信用不良、協商、無薪轉勞保都可評估。月利率 2.5%，借 10 萬分 24 期月繳 5,591 元，可免留車、免抵押。初步評估不查聯徵，免費評估。",
+    W("index.html", page("index.html", f"合法當舖借款媒合｜10萬月繳5,591元｜{B}", "全台合法立案當舖借款媒合，信用不良、協商、無薪轉勞保都可評估。月利率 2.5%，借 10 萬分 24 期月繳 5,591 元，免代辦費、免留車、免抵押，可提前還款無違約金。初步評估不查聯徵，免費評估。",
                          body, "index.html", [faq_ld(faq)], "hero-debt.jpg", scripts=FORM_JS, mcta_href="#form"))
 
     # ===== 貸款知識 =====
