@@ -26,6 +26,8 @@ TRACKING = {
 }
 
 # 表單送到既有的 Google 表單（formResponse，no-cors）→ 後端流程，網站這邊不用管
+# 2026-12-29 半填訊號：從 /a/?c=<編號> 進來的客人第一次輸入時，送一次「c」到這份只有一題的表單（不送任何欄位內容）
+GFORM_START = {"action": "https://docs.google.com/forms/d/e/1FAIpQLSc6UNZNkcblXp5XxapS9Od_KAvMNser95ez3q8CvtJKhPOJ4A/formResponse", "c": "entry.810443520"}
 GFORM = {
     "action": "https://docs.google.com/forms/d/e/1FAIpQLScWXZp5qnVWxq0D8J97pDF2JmQGv00IOATHtXW6XEmrkwiyWQ/formResponse",
     "name": "entry.187080875",

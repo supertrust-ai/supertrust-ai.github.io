@@ -144,6 +144,25 @@
   }
   window.leadSourceText = sourceText;   // 給測試／除錯看
 
+  // ---- 2026-12-29 半填訊號：從 /a/?c=<編號>（utm_source=fb_a、utm_campaign=zq_site、utm_content=zq<數字>）進來，第一次在任何欄位輸入時送一次 c；不送任何欄位內容，失敗不影響填表 ----
+  var FS = window.GFORM_START, fsDone = false;
+  function startC() {
+    var s = window.siteSource ? siteSource() : {}, src = s.last || s.first || {};
+    if (!src.utm_source) { var q = new URLSearchParams(location.search); src = { utm_source: q.get('utm_source'), utm_campaign: q.get('utm_campaign'), utm_content: q.get('utm_content') }; }
+    var m = src.utm_source === 'fb_a' && src.utm_campaign === 'zq_site' && /^zq(\d{1,12})$/.exec(String(src.utm_content || ''));
+    return m ? m[1] : '';
+  }
+  function sendStart() {
+    if (fsDone) return; fsDone = true;
+    try {
+      var c = startC(); if (!c || !FS || !FS.action) return;
+      var k = 'fs_sent_' + c; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (x) {}
+      var p = new URLSearchParams(); p.append(FS.c, c);
+      fetch(FS.action, { method: 'POST', mode: 'no-cors', body: p, keepalive: true }).catch(function () {});
+    } catch (x) {}
+  }
+  f.addEventListener('input', sendStart); f.addEventListener('change', sendStart);
+
   // ---- 手機底部浮動「送出」：表單在畫面上、但真正的送出鈕還沒出現時顯示；輸入文字（鍵盤開著）時藏起來 ----
   var btn = f.querySelector('.submit'), bar = null, upd = null;
   if ('IntersectionObserver' in window) {

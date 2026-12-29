@@ -11,7 +11,7 @@ if os.environ.get("SITE_OUT"): OUT = os.path.join(ROOT, os.environ["SITE_OUT"])
 TODAY = datetime.date.today().isoformat()
 import hashlib   # 2026-12-23：css／js 版本號改用內容雜湊（同一天改兩次時，舊快取的 form.js 配新 HTML 會壞表單）
 VER = hashlib.md5(b"".join(open(os.path.join(ROOT, "assets", d, n), "rb").read() for d, n in [("css", "site.css"), ("js", "site.js"), ("js", "form.js"), ("js", "form2.js")])).hexdigest()[:8]
-FORM_JS = f'<script>window.GFORM={json.dumps(C.GFORM, ensure_ascii=False)};</script><script src="assets/js/form.js?v={VER}"></script>'
+FORM_JS = f'<script>window.GFORM={json.dumps(C.GFORM, ensure_ascii=False)};window.GFORM_START={json.dumps(getattr(C, "GFORM_START", None))};</script><script src="assets/js/form.js?v={VER}"></script>'
 B = C.BRAND
 from urllib.parse import urlparse
 BASEPRE = urlparse(C.SITE_URL).path.rstrip("/") + "/"   # 根路徑網站時就是 /
@@ -197,6 +197,29 @@ def crumbs_ld(items):
 def cta_band(h, p, label="預約真人顧問諮詢", key="band"):
     return f'<div class="cta-band" style="--cta:url(../img/cta-city.jpg)"><h2>{h}</h2><p>{p}</p><a class="btn" href="consult.html" data-cta="{key}">{label} <span class="arr"></span></a></div>'
 
+# 2026-12-29 需求金額旁的月付參考候選（AMOUNT_HINT=B 乙固定方案參考／C 丙寫在按鈕裡／D 丁＝乙＋點選後對應行亮起；只做本機預覽，預設不出現）
+# 數字只用 PLANS（月利率 2.5%、24 期本息平均攤還，同月繳表與 C.RATE_NOTE）；10 萬以上沒有對應數字 → 專員依條件說明
+AMOUNT_HINT = os.environ.get("AMOUNT_HINT", "").upper()
+def amount_field(fld, opts, amounts):
+    m5, m10 = PLANS[0][1], PLANS[1][1]
+    rows = [("5 萬以下", f"月繳 {m5} 元以內"), ("5～10 萬", f"月繳 {m5}～{m10} 元"), ("10 萬以上／還不確定", "專員依條件說明")]
+    key = {"5 萬以下": 0, "5～10 萬": 1}
+    if AMOUNT_HINT == "C":
+        sub = {"5 萬以下": f"月繳 {m5} 內", "5～10 萬": f"月繳 {m5}～{m10}", "10～30 萬": "專員說明", "30 萬以上": "專員說明", "還不確定": "專員說明"}
+        inner = opts("amount", amounts, 5, lambda x: f'{x}<small class="ah-sub">{sub[x]}</small>')
+        css = '<style>.opt .ah-sub{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:0}.opt input:checked+span .ah-sub{color:inherit;opacity:.9}</style>'
+        return css + fld("amount", "需求金額", inner + '<p class="ah-note">※ 月利率 2.5%、24 期本息平均攤還試算，實際依合作當舖核定</p>', full=True, group=True).replace('<p class="ah-note">', '<p class="ah-note" style="margin:6px 0 0;font-size:12px;color:var(--muted)">')
+    inner = opts("amount", amounts, 5)
+    if AMOUNT_HINT in ("B", "D"):
+        lis = "".join(f'<li data-r="{i}"><b>{a}</b><span>{t}</span></li>' for i, (a, t) in enumerate(rows))
+        box = f'<div class="ah-box" aria-label="方案參考"><p class="ah-t">方案參考<small>月利率 2.5%・24 期本息平均攤還※</small></p><ul>{lis}</ul></div>'
+        css = '<style>.ah-box{margin:6px 0 0;padding:5px 10px 4px;background:#f5f8fc;border:1px solid #dbe6f3;border-radius:10px}.ah-t{margin:0;font-size:12.5px;line-height:18px;font-weight:800;color:var(--navy)}.ah-t small{font-weight:500;color:var(--muted);margin-left:6px;font-size:11.5px}.ah-box ul{list-style:none;margin:0;padding:0}.ah-box li{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;line-height:20px;color:var(--ink);transition:opacity .2s,color .2s}.ah-box li b{font-weight:700}.ah-box li span{color:var(--red);font-weight:800}.ah-box li[data-r="2"] span{color:var(--muted);font-weight:600}.ah-box.sel li{opacity:.35}.ah-box.sel li.on{opacity:1}.ah-box.sel li.on b{color:var(--navy)}.ah-box li.on{background:#fff;border-radius:6px;margin:0 -6px;padding:0 6px}</style>'
+        js = ""
+        if AMOUNT_HINT == "D":
+            js = '<script>(function(){var f=document.getElementById("lead-form");if(!f)return;var bx=f.querySelector(".ah-box"),K={"5 萬以下":0,"5～10 萬":1};f.addEventListener("change",function(e){if(e.target.name!=="amount")return;var r=K.hasOwnProperty(e.target.value)?K[e.target.value]:2;bx.classList.add("sel");[].forEach.call(bx.querySelectorAll("li"),function(li){li.classList.toggle("on",+li.getAttribute("data-r")===r);});});})();</script>'
+        return css + fld("amount", "需求金額", inner + box, full=True, group=True) + js
+    return fld("amount", "需求金額", inner, full=True, group=True)
+
 def lead_form():
     counties = ["台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣", "金門縣", "連江縣"]
     amounts = ["5 萬以下", "5～10 萬", "10～30 萬", "30 萬以上", "還不確定"]   # 2026-12-23 由 7 個精簡為 5 個
@@ -218,7 +241,7 @@ def lead_form():
 <div class="fgrid">
 {fld("name", "姓名", '<input class="inp" id="name" name="name" autocomplete="name" enterkeyhint="next" placeholder="請輸入姓名">', half=True)}
 {fld("phone", "手機號碼", '<input class="inp" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="09 開頭，共 10 碼" maxlength="12">', half=True)}
-{fld("amount", "需求金額", opts("amount", amounts, 5), full=True, group=True)}
+{amount_field(fld, opts, amounts)}
 {county_html}
 {fld("job", "目前工作", '<input class="inp" id="job" name="job" autocomplete="off" enterkeyhint="next" placeholder="可直接輸入，或點下方常見工作" aria-describedby="job-sug-lb"><div class="sug" id="job-sug" role="group" aria-label="常見工作，點一下填入" hidden><span class="sr-only" id="job-sug-lb">點欄位會出現常見工作，可點選或自行輸入</span>' + "".join(f'<button type="button" class="sug-btn" data-v="{j}">{j}</button>' for j in jobs) + '</div>', full=True)}
 {fld("time", "方便聯絡的時段", opts("time", times, 5, tshow), full=True, group=True)}
