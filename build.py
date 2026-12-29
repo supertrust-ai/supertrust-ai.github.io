@@ -395,14 +395,18 @@ def build():
             secs = "".join(f"<h2>{h}</h2><p>{t}</p>" + (pay_table() if a["slug"] == "pawn-loan-monthly-payment" and k == 1 else "") for k, (h, t) in enumerate(a["body"]))
         afaq = [(x["q"], x["a"]) for x in a.get("faq", [])]
         if afaq: secs += "<h2>常見問題</h2>" + faq_html(afaq)
+        if a.get("sources"):   # 2026-12-29 資料來源（法條都連全國法規資料庫）
+            secs += '<h2>資料來源</h2><ul class="src">' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{n}</a></li>' for n, u in a["sources"]) + "</ul>"
+        cta_h, cta_p = a.get("cta") or ("想知道自己能不能借？", "免費評估、不查聯徵，聽完條件再決定。")
+        upd = f'・更新於 {a["updated"]}' if a.get("updated") else ""   # 2026-12-29 有 updated 就顯示更新日期
         rel = [o for o in ARTICLES if o is not a and o["cat"] == a["cat"]] + [o for o in ARTICLES if o is not a and o["cat"] != a["cat"]]
         others = "".join(f'<li><a href="{o["slug"]}.html">{o["title"]}</a></li>' for o in rel[:6]) + local_links_for_article(a["slug"])
         body = f'''<div class="wrap"><nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a> › <a href="../knowledge.html">借款知識</a> › {a["cat"]}</nav>
 <article class="article"><span style="display:inline-block;font-size:12px;background:#eef4fb;color:#163a6e;border-radius:20px;padding:1px 10px;font-weight:700;margin-top:18px">{a["cat"]}</span>
-<h1>{a["title"]}</h1><p class="meta">{B}編輯部・發布於 {a["published"]}</p><img class="cover" src="../assets/img/{a["img"]}" alt="{a["title"]}" width="900" height="672">
+<h1>{a["title"]}</h1><p class="meta">{B}編輯部・發布於 {a["published"]}{upd}</p><img class="cover" src="../assets/img/{a["img"]}" alt="{a["title"]}" width="900" height="672">
 <p><strong>{a["desc"]}</strong></p>{secs}
 <p class="note">本文為一般性資訊整理，不構成個別財務建議；實際借款金額、利率、期數與費用，以合作當舖核定及契約為準。</p>
-<div class="cta-band" style="--cta:url(../img/cta-city.jpg);margin:32px 0"><h2>想知道自己能不能借？</h2><p>免費評估、不查聯徵，聽完條件再決定。</p><a class="btn" href="../consult.html" data-cta="article">預約真人顧問 <span class="arr"></span></a></div>
+<div class="cta-band" style="--cta:url(../img/cta-city.jpg);margin:32px 0"><h2>{cta_h}</h2><p>{cta_p}</p><a class="btn" href="../consult.html" data-cta="article">預約真人顧問 <span class="arr"></span></a></div>
 <h2>延伸閱讀</h2><ul>{others}</ul></article></div>'''
         ld = [{"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["desc"], "image": C.SITE_URL + "/assets/img/" + a["img"],
                "datePublished": a["published"], "dateModified": a.get("updated", a["published"]), "author": {"@type": "Organization", "name": B, "url": C.SITE_URL + "/about.html"}, "publisher": {"@type": "Organization", "name": B, "logo": {"@type": "ImageObject", "url": C.SITE_URL + "/assets/img/logo-600.png"}},
@@ -623,7 +627,7 @@ def build_local(W):
         same_c = [o for o in LOCAL_PAGES if o["county"] == c and o is not p]
         near = sorted([o for o in LOCAL_PAGES if o["item"] == p["item"] and o is not p], key=lambda o: abs(LOCAL_POS[o["county"]] - LOCAL_POS[c]))[:3]
         rel_local = "".join(f'<li><a href="{o["slug"]}.html">{o["kw"]}</a></li>' for o in same_c + near)
-        arts = [a for s in [it["art"]] + p.get("arts", []) for a in ARTICLES if a["slug"] == s]
+        arts = [a for s in [it["art"]] + p.get("arts", []) + ["vehicle-loan-interest"] for a in ARTICLES if a["slug"] == s]   # 2026-12-29 加連到機車汽車利息文章（只加一篇，避免在地頁彼此太像）
         rel_arts = "".join(f'<li><a href="../articles/{a["slug"]}.html">{a["title"]}</a></li>' for a in arts)
         body = f'''{css}<div class="wrap"><nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a> › <a href="../knowledge.html#local">各地區借款</a> › {p["kw"]}</nav>
 <article class="article lp"><span style="display:inline-block;font-size:12px;background:#eef4fb;color:#163a6e;border-radius:20px;padding:1px 10px;font-weight:700;margin-top:18px">{c}・{it["name"]}借款</span>
