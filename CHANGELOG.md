@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-29 晚上　口徑：我們媒合的方案都是免留車（月利率最高 2.5%）
+- **改了什麼**：老闆裁定「我們介紹的都是免留車，免留車月利率最高 2.5%」。利率文章共用結尾、interest-rate-convert、pawn-storage-fee、pawn-interest-*、vehicle-loan-interest 改成「我們媒合的方案都是免留車，月利率最高 2.5%（年利率最高 30%），實際利率、期數、費用依合作當舖核定與契約為準」，不寫免留車適用哪條法律上限；當舖業法只用在說明質當（留車）與當舖一般規定。car-loan-no-keep-car 補強成「機車、汽車借款免留車和留車差在哪？一張表看懂」（開頭答案、對比表、機車／汽車月繳例、問答 5 題、資料來源、更新日期）。scooter-pawn-loan、10 個在地頁（`LOCAL_ITEMS` 的 nokeep／nokeep2／term 與 3 頁的描述）把留車改成「當舖傳統做法（說明用）」，並連到對比文。llms.txt 服務說明加「媒合的方案皆為免留車」。「免抵押」未動（首頁與 4 篇舊文，待老闆決定）。
+- **腳本**：`_review/patch_nokeep_20261229.py`（產生腳本重跑會自動套用）；`_review/test_rate_20261229.py` 擴充對比文與口徑檢查。
+- **還原**：`git revert` 這個 commit。
+
 ## 2026-12-29 晚上　當舖利率／費用文章 6 篇＋補強 2 篇
 - **新增**（`articles_src/`）：pawn-interest-rate-limit（當舖利息多少／法定上限）、pawn-interest-by-amount（金額別速查）、pawn-interest-over-limit（超過 30% 與超收處理）、pawn-vs-bank-finance（當舖／銀行信貸／融資公司比較）、pawn-interest-days（第 19 條計息天數）、vehicle-loan-interest（機車、汽車借款利息）。每篇第一段直接給數字、表格、算式、4～5 題問答（FAQPage）、資料來源（全國法規資料庫）、更新日期，文末 CTA 導 consult.html。
 - **補強**：interest-rate-convert 改題為「當舖利率 2.5 分是什麼意思？」並加開頭答案段與 1 萬～20 萬每月利息表、補 1 題問答；民法第 205 條寫法更正為現行條文（超過週年 16% 者，超過部分之約定無效）。pawn-storage-fee 改題為「當舖除了利息還會收什麼？」並加費用總整理表、1 萬列、第 19 條不得預扣、補 1 題問答。
