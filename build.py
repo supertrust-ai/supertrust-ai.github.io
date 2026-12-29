@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "docs")   # GitHub Pages 從 main 分支的 /docs 發布
 # 2026-12-28 客戶案例候選（待老闆挑）：CASES_VARIANT=A/B 才會出現；SITE_OUT 可改輸出到別的資料夾做本機預覽。兩個都沒設＝跟原本完全一樣
 CASES_VARIANT = os.environ.get("CASES_VARIANT", "A").upper()   # 2026-12-29 老闆選 A（輪播＋卡片）；設 CASES_VARIANT=off 可整個關掉
-FIRST_VARIANT = os.environ.get("FIRST_VARIANT", "")   # 2026-12-29 第一屏候選 1/2/3（只做本機預覽，不上線）
+FIRST_VARIANT = os.environ.get("FIRST_VARIANT", "2").replace("off", "")   # 2026-12-29 老闆選 2（短標＋月付行，只用在填表頁）；1/3 是候選、off＝原本版本
 if os.environ.get("SITE_OUT"): OUT = os.path.join(ROOT, os.environ["SITE_OUT"])
 TODAY = datetime.date.today().isoformat()
 import hashlib   # 2026-12-23：css／js 版本號改用內容雜湊（同一天改兩次時，舊快取的 form.js 配新 HTML 會壞表單）
@@ -141,7 +141,7 @@ def hero_form(img, h1, lead, points, note="", fv=""):
     # 2026-12-23 RWD：手機／平板（≤820）順序＝標題＋一句說明＋重點一行 → 表單 → 月繳表與揭露（hf-more 用 grid-area 排到表單下面；桌機仍在左欄）
     head = f'<h1>{h1}</h1><p class="lead">{lead}</p><ul class="hf-points">{pts}</ul>'
     if fv:   # 2026-12-29 第一屏候選（本機預覽用；月付數字只用 PLANS 既有的）
-        payl = "｜".join(f"借 {a}月繳 <b>{m}</b> 元" for a, m, t in PLANS)
+        payl = "｜".join(f"借 {a}月繳 <b>{m}</b> 元" for a, m, t in PLANS[:2])
         fvcss = '<style>.fv-lead{font-size:17px;font-weight:800;color:var(--navy);margin:4px 0 6px;line-height:1.5}.fv-lead em{font-style:normal;color:var(--red)}.fv-pay{margin:6px 0 0;font-size:14px;color:var(--ink);background:#eef4fb;border-radius:8px;padding:5px 10px}.fv-pay b{color:var(--red)}.fv-steps{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 0;padding:0;list-style:none;font-size:14px;font-weight:700;color:var(--navy)}.fv-steps li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:2px 10px}.fv-steps i{font-style:normal;color:var(--red);margin-right:3px}</style>'
         if fv == "1":
             head = f'<h1>{h1}</h1><p class="fv-lead"><em>填 1 分鐘</em>、<em>不查聯徵</em>，專人依您選的時段回電<br>免費評估，聽完條件再決定</p><ul class="hf-points">{pts}</ul>'
@@ -178,7 +178,11 @@ def cases_ticker():
     items = "".join(f'<li><img src="assets/img/cases/{im}-s.webp" alt="" width="26" height="26" {"fetchpriority=high" if k == 0 else "loading=lazy"} decoding="async"><span>{c} {n}　{p or j}　{a} 已撥款</span></li>' for k, (c, n, j, p, a, t, im) in enumerate(CASES))
     return f'<div class="ticker" aria-label="近期成交"><span class="lb">近期成交</span><div class="win"><ul>{items}</ul></div></div>'
 
-PLANS = [("5 萬", "2,796", "67,104"), ("10 萬", "5,591", "134,184")]
+# 月繳試算：月利率 2.5%、24 期本息平均攤還（月繳四捨五入到元，總還款＝月繳×24），跟 C.RATE_NOTE 同口徑
+RATE_M, TERMS = 0.025, 24
+def monthly(p): return round(p * RATE_M / (1 - (1 + RATE_M) ** -TERMS))
+PLANS = [(f"{w} 萬", f"{monthly(w * 10000):,}", f"{monthly(w * 10000) * TERMS:,}") for w in (5, 10, 20)]   # 2026-12-29 老闆：加 20 萬
+assert PLANS[0][1:] == ("2,796", "67,104") and PLANS[1][1:] == ("5,591", "134,184")   # 跟原本手寫的數字一致
 def pay_table(cls=""):
     rows = "".join(f'<tr><td><b class="amt">{a}</b></td><td>2.5%</td><td>24 期</td><td><b class="mon">{m} 元</b></td><td>約 {t} 元</td></tr>' for a, m, t in PLANS)
     return f'<div class="pay-table {cls}"><table><thead><tr><th>借款金額</th><th>月利率</th><th>期數</th><th>每月繳款</th><th>總還款</th></tr></thead><tbody>{rows}</tbody></table><p class="pt-foot">本息平均攤還，24 期繳完本金全部還清</p></div>'
@@ -199,16 +203,16 @@ def cta_band(h, p, label="預約真人顧問諮詢", key="band"):
 
 # 2026-12-29 需求金額旁的月付參考候選（AMOUNT_HINT=B 乙固定方案參考／C 丙寫在按鈕裡／D 丁＝乙＋點選後對應行亮起；只做本機預覽，預設不出現）
 # 數字只用 PLANS（月利率 2.5%、24 期本息平均攤還，同月繳表與 C.RATE_NOTE）；10 萬以上沒有對應數字 → 專員依條件說明
-AMOUNT_HINT = os.environ.get("AMOUNT_HINT", "").upper()
+AMOUNT_HINT = os.environ.get("AMOUNT_HINT", "C").upper()   # 2026-12-29 老闆選丙；B／D 是候選、OFF＝不顯示
 def amount_field(fld, opts, amounts):
-    m5, m10 = PLANS[0][1], PLANS[1][1]
+    m5, m10, m20 = PLANS[0][1], PLANS[1][1], PLANS[2][1]
     rows = [("5 萬以下", f"月繳 {m5} 元以內"), ("5～10 萬", f"月繳 {m5}～{m10} 元"), ("10 萬以上／還不確定", "專員依條件說明")]
     key = {"5 萬以下": 0, "5～10 萬": 1}
-    if AMOUNT_HINT == "C":
-        sub = {"5 萬以下": f"月繳 {m5} 內", "5～10 萬": f"月繳 {m5}～{m10}", "10～30 萬": "專員說明", "30 萬以上": "專員說明", "還不確定": "專員說明"}
+    if AMOUNT_HINT == "C":   # 2026-12-29 老闆選定（丙）
+        sub = {"5 萬以下": f"月繳 {m5} 內", "5～10 萬": f"月繳 {m10} 內", "10～20 萬": f"月繳 {m20} 內", "20 萬以上": f"月繳 {m20} 起", "還不確定": "專員說明"}
         inner = opts("amount", amounts, 5, lambda x: f'{x}<small class="ah-sub">{sub[x]}</small>')
         css = '<style>.opt .ah-sub{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:0}.opt input:checked+span .ah-sub{color:inherit;opacity:.9}</style>'
-        return css + fld("amount", "需求金額", inner + '<p class="ah-note">※ 月利率 2.5%、24 期本息平均攤還試算，實際依合作當舖核定</p>', full=True, group=True).replace('<p class="ah-note">', '<p class="ah-note" style="margin:6px 0 0;font-size:12px;color:var(--muted)">')
+        return css + fld("amount", "需求金額", inner + '<p class="ah-note">※ 月利率 2.5%・24 期試算，依合作當舖核定</p>', full=True, group=True).replace('<p class="ah-note">', '<p class="ah-note" style="margin:6px 0 0;font-size:12px;color:var(--muted)">')
     inner = opts("amount", amounts, 5)
     if AMOUNT_HINT in ("B", "D"):
         lis = "".join(f'<li data-r="{i}"><b>{a}</b><span>{t}</span></li>' for i, (a, t) in enumerate(rows))
@@ -222,7 +226,7 @@ def amount_field(fld, opts, amounts):
 
 def lead_form():
     counties = ["台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", "澎湖縣", "金門縣", "連江縣"]
-    amounts = ["5 萬以下", "5～10 萬", "10～30 萬", "30 萬以上", "還不確定"]   # 2026-12-23 由 7 個精簡為 5 個
+    amounts = ["5 萬以下", "5～10 萬", "10～20 萬", "20 萬以上", "還不確定"]   # 2026-12-23 由 7 個精簡為 5 個；2026-12-29 老闆改 10～20／20 以上（Google 表單這題是簡答，任何文字都收得下）
     times = ["都可以", "上午 9:00–12:00", "中午 12:00–14:00", "下午 14:00–18:00", "晚上 18:00–21:00"]
     jobs = ["上班族", "作業員", "服務業", "餐飲業", "司機／外送", "工程／營造", "業務", "自營商／老闆", "軍公教", "自由業／接案", "家管", "退休", "待業中", "其他"]   # 2026-12-23 改自製建議按鈕（不用 datalist：各內建瀏覽器表現不一）
     opt = lambda xs, ph: f'<option value="">{ph}</option>' + "".join(f"<option>{x}</option>" for x in xs)
@@ -322,7 +326,7 @@ def build():
 <div class="tags">{"".join(f'<span>{t}</span>' for t in tags)}</div>
 <div class="grid g2 who"><div class="card"><b>滿 20 歲、有工作，就可以幫您評估</b></div><div class="card"><b>全程專人協助，幫您找適合的合法當舖</b></div></div></div></section>
 <section class="alt"><div class="wrap"><h2 class="h2">方案重點</h2><div class="grid g3">{"".join(f'<div class="card icon-card">{ic(i)}<b>{t}</b><span>{x}</span></div>' for i, t, x in [("shield", "合法立案當舖", "利率 2.5% 照規定走，不會亂收"), ("coins", "免代辦費、免留車、免抵押", "借款前條件都先說清楚"), ("file-check", "信用不良、已經有借也可以評估", "協商、八大、無薪轉也可以先問"), ("pin", "北中南皆有實體店面", "全台合法當舖就近服務"), ("clock", "可提前還款，無違約金", "手頭寬裕可以提早還清"), ("calendar", "分 24 期月繳", "借 10 萬每月 5,591 元、借 5 萬每月 2,796 元")])}</div></div></section>
-<section><div class="wrap"><h2 class="h2">5 萬、10 萬方案月繳表</h2>{pay_table()}
+<section><div class="wrap"><h2 class="h2">5 萬、10 萬、20 萬方案月繳表</h2>{pay_table()}
 <p class="rate-note">※ {C.RATE_NOTE}</p></div></section>
 <section class="alt"><div class="wrap"><h2 class="h2">適不適合，先看這裡</h2><div class="grid g2">
 <div class="card pros"><p class="pc-title">{ic("thumb")}適合這樣的您</p><ul class="check"><li>有工作，需要資金週轉</li><li>信用不良、協商、八大、無薪轉，銀行辦不下來</li><li>想先免費評估，聽完條件再決定</li></ul></div>
