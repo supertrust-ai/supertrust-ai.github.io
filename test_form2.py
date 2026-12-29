@@ -12,7 +12,7 @@ def ok(cond, label):
     fails += not cond; print(("  [PASS] " if cond else "  [FAIL] ") + label)
 def step1(pg):
     pg.goto(U + "consult.html", wait_until="load")
-    pg.fill("#name", "測試王"); pg.fill("#phone", "0912-345-678"); pg.click("label.opt:has(input[name=amount][value='10～30 萬'])")
+    pg.fill("#name", "測試王"); pg.fill("#phone", "0912-345-678"); pg.click("label.opt:has(input[name=amount][value='10～20 萬'])")
     pg.fill("#county-input", "新竹縣"); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(250); pg.fill("#job", "上班族"); pg.evaluate("document.activeElement.blur()")
     pg.click("label.opt:has(input[name=time][value='都可以'])"); pg.select_option("#by", "1990"); pg.select_option("[name=bm]", "6"); pg.select_option("[name=bd]", "5")
     pg.check("#agree"); pg.wait_for_timeout(4200); pg.click("#lead-form .submit"); pg.wait_for_url("**/thanks.html", timeout=8000); pg.wait_for_timeout(500)

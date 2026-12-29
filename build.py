@@ -333,7 +333,7 @@ def build():
 <div class="card cons"><p class="pc-title">{ic("scale")}這個方案不適合</p><ul class="check"><li>目前沒有工作或收入</li><li>未滿 20 歲</li></ul></div></div></div></section>
 <section><div class="wrap"><h2 class="h2">借款流程</h2><div class="steps">{"".join(f'<div class="step"><div class="num">{n}</div><b>{t}</b><span>{x}</span></div>' for n, t, x in [(1, "填表免費評估", "約 1 分鐘，不查聯徵"), (2, "專人聯繫", "依您選的時段說明可行方向"), (3, "媒合合法當舖", "說明金額、利率、期數與費用"), (4, "確認後簽約撥款", "看清楚條件再辦，不強迫")])}</div></div></section>
 <section><div class="wrap"><h2 class="h2">借款知識</h2><div class="grid g2">{"".join(f'<a class="art" href="articles/{a["slug"]}.html"><img src="assets/img/{a["img"]}" alt="{a["title"]}" loading="lazy" width="200" height="150"><div><span class="tag">{a["cat"]}</span><h3>{a["title"]}</h3><p>{a["desc"]}</p></div></a>' for a in ARTICLES[:6])}</div><p style="text-align:center;margin-top:16px"><a class="btn ghost" href="knowledge.html">看全部借款知識</a></p></div></section>
-<section class="alt"><div class="wrap"><h2 class="h2">常見問題（FAQ）</h2>{faq_html(faq)}</div></section>
+{local_entry("")}<section class="alt"><div class="wrap"><h2 class="h2">常見問題（FAQ）</h2>{faq_html(faq)}</div></section>
 <section><div class="wrap">{cta_band("免費評估，聽完條件再決定要不要辦", "初步評估不查聯徵、不留紀錄，專人依您選的時段聯繫。", "立即免費評估")}</div></section>'''
     W("index.html", page("index.html", f"合法當舖借款媒合｜10萬月繳5,591元｜{B}", "全台合法立案當舖借款媒合，信用不良、協商、無薪轉勞保都可評估。月利率 2.5%，借 10 萬分 24 期月繳 5,591 元，免代辦費、免留車、免抵押，可提前還款無違約金。初步評估不查聯徵，免費評估。",
                          body, "index.html", [faq_ld(faq)], "hero-debt.jpg", scripts=FORM_JS, mcta_href="#form"))
@@ -345,7 +345,7 @@ def build():
     body += f'''<section><div class="wrap"><form id="search-form" class="search" role="search"><label class="sr-only" for="q">搜尋文章</label><input id="q" placeholder="搜尋文章（例如：合法當舖、月繳、信用不良…）"><button class="btn">搜尋</button></form>
 <h2 class="h2" style="margin-top:32px">文章分類</h2><div class="chips">{"".join(f'<button type="button" class="chip{" on" if c == "全部" else ""}" data-cat="{c}">{"全部文章" if c == "全部" else c}</button>' for c in cats)}</div>
 <h2 class="h2" style="margin-top:32px">最新文章</h2><div class="grid" data-articles>{arts}</div><p id="no-result" style="display:none">找不到相關文章，換個關鍵字試試看。</p></div></section>
-<section style="padding-top:0"><div class="wrap">{cta_band("看完還有疑問？", "直接問真人顧問最快，免費評估、不查聯徵。")}</div></section>'''
+{local_entry("", full=True)}<section style="padding-top:0"><div class="wrap">{cta_band("看完還有疑問？", "直接問真人顧問最快，免費評估、不查聯徵。")}</div></section>'''
     W("knowledge.html", page("knowledge.html", f"借款知識｜合法當舖、月繳試算、信用不良｜{B}", "合法當舖怎麼分辨、借 5 萬 10 萬月繳多少、信用不良與協商還能怎麼借，整理當舖借款前必看的知識。", body, "knowledge.html", [crumbs_ld([("首頁", ""), ("借款知識", "knowledge.html")])], "hero-knowledge.jpg"))
 
     for a in ARTICLES:
@@ -356,7 +356,7 @@ def build():
         afaq = [(x["q"], x["a"]) for x in a.get("faq", [])]
         if afaq: secs += "<h2>常見問題</h2>" + faq_html(afaq)
         rel = [o for o in ARTICLES if o is not a and o["cat"] == a["cat"]] + [o for o in ARTICLES if o is not a and o["cat"] != a["cat"]]
-        others = "".join(f'<li><a href="{o["slug"]}.html">{o["title"]}</a></li>' for o in rel[:6])
+        others = "".join(f'<li><a href="{o["slug"]}.html">{o["title"]}</a></li>' for o in rel[:6]) + local_links_for_article(a["slug"])
         body = f'''<div class="wrap"><nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a> › <a href="../knowledge.html">借款知識</a> › {a["cat"]}</nav>
 <article class="article"><span style="display:inline-block;font-size:12px;background:#eef4fb;color:#163a6e;border-radius:20px;padding:1px 10px;font-weight:700;margin-top:18px">{a["cat"]}</span>
 <h1>{a["title"]}</h1><p class="meta">{B}編輯部・發布於 {a["published"]}</p><img class="cover" src="../assets/img/{a["img"]}" alt="{a["title"]}" width="900" height="672">
@@ -369,6 +369,8 @@ def build():
                "mainEntityOfPage": C.SITE_URL + "/articles/" + a["slug"] + ".html"},
               crumbs_ld([("首頁", ""), ("借款知識", "knowledge.html"), (a["title"], "articles/" + a["slug"] + ".html")])] + ([faq_ld(afaq)] if afaq else [])
         W(f"articles/{a['slug']}.html", page(f"articles/{a['slug']}.html", f"{a['title']}｜超信AI", a["desc"], body, "knowledge.html", ld, a["img"], og_type="article", published=a["published"]))
+
+    build_local(W)   # 2026-12-29 縣市 × 當品在地頁（LOCAL_SEO=off 不產生）
 
     # ===== 關於 =====
     body = hero("hero-about.jpg", f"關於{C.BRAND_SHORT}", "專門媒合全台合法立案當舖，<br>困難件、棘手件都可以評估", "銀行辦不下來，不代表沒有辦法。我們結合 AI 初步分析與真人顧問，幫您找到適合的合法當舖，把條件說清楚，讓您安心決定。")
@@ -484,7 +486,8 @@ if(v){{track('generate_lead',Object.assign({{currency:'TWD',value:1}},v));}}}});
     W("404.html", page("404.html", f"找不到頁面｜{B}", "找不到頁面", f'<section><div class="wrap" style="text-align:center"><h1 class="h2" style="justify-content:center">找不到這個頁面</h1><p><a class="btn" href="{BASEPRE}index.html">回首頁</a></p></div></section>', noindex=True))
 
     # ===== SEO 檔 =====
-    urls = [(u, TODAY) for u in ["", "knowledge.html", "about.html", "consult.html", "privacy.html"]] + [(f"articles/{a['slug']}.html", a.get("updated", a["published"])) for a in ARTICLES]
+    urls = [(u, TODAY) for u in ["", "knowledge.html", "about.html", "consult.html", "privacy.html"]] + [(f"articles/{a['slug']}.html", a.get("updated", a["published"])) for a in ARTICLES] \
+           + ([(f"local/{p['slug']}.html", p["published"]) for p in LOCAL_PAGES] if LOCAL_SEO else [])
     W("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
       "".join(f"<url><loc>{C.SITE_URL}/{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n")
     W("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /thanks.html\nSitemap: {C.SITE_URL}/sitemap.xml\n")
@@ -492,6 +495,238 @@ if(v){{track('generate_lead',Object.assign({{currency:'TWD',value:1}},v));}}}});
     dom = C.SITE_URL.split("//")[1]
     if "example.com" not in dom and "github.io" not in dom: W("CNAME", dom + "\n")
     print("built", OUT, len(urls), "indexed pages")
+
+# ================= 2026-12-29 縣市 × 當品在地頁（local/<slug>.html） =================
+# 資料驅動：加一個縣市＝在 LOCAL_PAGES 加一筆（county、item、文案、在地段落與出處、FAQ、案例編號）。LOCAL_SEO=off 全部不產生（首頁、借款知識的入口區塊與文章回連也一起拿掉）。
+# 規則：在地段落只寫查得到出處的一般事實（附來源）；不寫店名、地址、電話、營業時間；案例只用 CASES 既有的（以大頭貼編號 c1～c7 指定），沒有相符就不放。
+LOCAL_SEO = os.environ.get("LOCAL_SEO", "on").lower() != "off"
+LOCAL_UTM = "utm_source=site&utm_medium=local_page&utm_campaign=local_seo&utm_content="   # 表單備註會記成 ch=W＋utm_content=<頁面 slug>
+# 當品共用骨架：每個主題有兩種寫法，各頁挑不同組合（{c}＝縣市名），避免同當品頁互相太像
+LOCAL_ITEMS = {
+    "scooter": dict(name="機車", verb="騎", art="scooter-pawn-loan", img="art-budget.jpg", topics={
+        "eval": ("{c}機車借款，當舖會看哪些地方？", "<ul><li>車款、排氣量與二手行情</li><li>車齡、里程與車況</li><li>是否本人名下、有沒有分期</li><li>每月能穩定還多少</li></ul><p>各項怎麼影響額度，詳見<a href=\"../articles/scooter-pawn-loan.html\">機車借款怎麼借？準備與額度重點</a>。</p>"),
+        "eval2": ("機車能借多少？先看車，再看怎麼還", "<p>車子本身（年份、里程、車況、行情）決定估價範圍；你的收入決定借多少、分幾期才不吃力。照實說明，評估會比較順利。影響額度的因素整理在<a href=\"../articles/scooter-pawn-loan.html\">機車借款怎麼借？準備與額度重點</a>。</p>"),
+        "docs": ("{c}機車借款要準備什麼？", "<ul><li>身分證（現場查驗完就拿回）</li><li>行照，部分當舖也看駕照</li><li>機車與鑰匙</li><li>工作或收入說明；分期中的話帶繳款紀錄</li></ul><p>完整清單見<a href=\"../articles/scooter-pawn-loan.html\">機車借款怎麼借？準備與額度重點</a>。</p>"),
+        "docs2": ("出門驗車前，帶齊這幾樣", "<p>身分證、行照、機車和鑰匙就是基本盤；工作與收入口頭說明即可，領現金也行。存摺、提款卡、密碼都不需要，也不要交出去。</p>"),
+        "docs3": ("{c}機車借款要帶的東西：一證、一照、一台車", "<ul><li><strong>一證</strong>：本人身分證，現場查驗用</li><li><strong>一照</strong>：機車行照，確認登記在你名下</li><li><strong>一台車</strong>：機車本身和鑰匙</li></ul><p>工作與收入用口頭說明就可以先評估，務農、打零工、自己做生意都可以談。</p>"),
+        "nokeep": ("機車「免留車」是什麼意思？", "<p>借款期間車子不交給當舖，照常騎；一般會簽書面契約並辦理動產抵押登記（動產擔保交易法第 5 條）。能不能辦依車況與個案條件評估。法律上怎麼設定，可看<a href=\"../articles/car-loan-no-keep-car.html\">汽車借款免留車和留車差在哪</a>。</p>"),
+        "nokeep2": ("留車和免留車，差在哪裡？", "<ul><li><strong>留車</strong>：車交給當舖保管，逾期沒贖回或續當會流當</li><li><strong>免留車</strong>：自己照常騎，書面契約＋動產抵押登記，還清前通常不能過戶</li></ul><p>比較表見<a href=\"../articles/car-loan-no-keep-car.html\">汽車借款免留車和留車差在哪</a>。</p>"),
+        "term": ("如果選留車，到期日一定要記好", "<p>留車的話，依當舖業法第 21 條，當期至少 3 個月，滿期後 5 日內可以贖回或續當，逾期會流當。簽約當天就把到期日記進手機，詳見<a href=\"../articles/pawn-term-redeem.html\">流當期限與續當規則</a>。</p>"),
+        "flow": ("從填表到撥款，大概怎麼走", "<ol><li>線上填表，約 1 分鐘、不查聯徵</li><li>專人依你選的時段聯繫</li><li>媒合合法當舖、說明金額與費用</li><li>驗車、核對身分</li><li>確認契約後撥款</li></ol>"),
+        "installment": ("機車還在分期、或登記在家人名下？", "<p><strong>還在分期</strong>：不是一律不能辦，帶繳款紀錄先評估。<strong>登記在家人名下</strong>：通常要車主本人到場或另外確認，不建議用別人名下的車借款。</p>"),
+        "prep": ("驗車前可以先做的小準備", "<ul><li>簡單清洗車子</li><li>帶上保養紀錄</li><li>確認燈號、煞車正常</li><li>確認行照與車牌一致</li></ul>"),
+        "amount": ("小額週轉，金額怎麼抓比較好？", "<p>以 24 期試算，借 5 萬每月約 2,796 元。建議月繳不要超過收入的三分之一，先算好繳得起多少，再決定借多少。</p>"),
+        "fee": ("除了利息，還要付什麼？", "<p>依當舖業法第 20 條，當舖只能收利息和倉棧費（<a href=\"../articles/pawn-storage-fee.html\">倉棧費上限</a>是當金的 5%）。我們免代辦費，可提前還款，無違約金；利息以外要你先付開辦費或名目不清的費用，就要小心。</p>"),
+        "scam": ("小額借款，最常遇到的陷阱", "<p>要你交出存摺、提款卡或密碼、扣留身分證正本、借款前先收費、不給書面契約，遇到請直接離開。可先看<a href=\"../articles/legal-pawnshop-check.html\">合法當舖怎麼分辨</a>，或撥 165 反詐騙專線查證。</p>"),
+    }),
+    "car": dict(name="汽車", verb="開", art="car-loan-no-keep-car", img="art-docs.jpg", topics={
+        "eval": ("{c}汽車借款，評估重點有哪些？", "<ul><li>車齡、里程、車況與事故紀錄</li><li>同車款的二手行情</li><li>是否本人名下、原本車貸剩多少</li><li>工作與每月可負擔的金額</li></ul><p>詳細說明見<a href=\"../articles/car-loan-no-keep-car.html\">汽車借款免留車和留車差在哪</a>。</p>"),
+        "eval2": ("汽車可以借多少？三件事決定", "<p>車子值多少、車子身上還有沒有貸款、你每月能還多少。車價高但車貸還剩不少，可以安排的空間就會變小；三件事照實告訴顧問，評估會比較順利。</p>"),
+        "docs": ("{c}汽車借款要準備的資料", "<ul><li>身分證（現場核對即可）</li><li>行照與駕照</li><li>車輛本身</li><li>工作或收入說明；有車貸的話帶餘額與繳款紀錄</li></ul><p>完整說明見<a href=\"../articles/car-loan-no-keep-car.html\">汽車借款免留車和留車差在哪</a>。</p>"),
+        "docs2": ("出發前把這些準備好", "<p>身分證、行照與駕照是基本盤；還在繳車貸的話，把貸款餘額和最近的繳款紀錄整理好，能省下來回確認的時間。存摺、提款卡、網銀密碼任何時候都不需要交出去。</p>"),
+        "nokeep": ("汽車免留車是什麼？車真的可以照常開嗎？", "<p>可以照常開。免留車一般依動產擔保交易法辦理動產抵押：簽書面契約並登記（同法第 5 條），還清前車子通常不能隨意過戶或再設定擔保。不是每台車都適用，依合作當舖評估。延伸閱讀：<a href=\"../articles/car-loan-no-keep-car.html\">汽車借款免留車和留車差在哪</a>。</p>"),
+        "nokeep2": ("免留車還是留車？", "<ul><li><strong>留車</strong>：民法質權，車交給當舖，借款期間不能開</li><li><strong>免留車</strong>：書面契約並登記，車照常開；評估多看車籍與原有車貸</li></ul><p>完整比較表見<a href=\"../articles/car-loan-no-keep-car.html\">汽車借款免留車和留車差在哪</a>。</p>"),
+        "loanleft": ("車貸還沒繳完，可以辦嗎？", "<p>不一定不能辦，評估會看車貸餘額、繳款是否正常，以及車價扣掉貸款後還有多少空間。先整理好貸款餘額與最近的繳款紀錄；正在跟銀行協商也可以先評估。</p>"),
+        "flow": ("汽車借款的流程", "<ol><li>填表免費評估，不查聯徵</li><li>專人聯繫，了解車況與車貸</li><li>媒合合法當舖、說明條件</li><li>到合作店面驗車與核對文件</li><li>確認契約後撥款</li></ol>"),
+        "term": ("選留車的話，要留意當期與流當", "<p>留車依民法質權，車要交給當舖，借款期間不能開；當期至少 3 個月，滿期後 5 日內可贖回或續當，逾期會流當（當舖業法第 21 條）。規則見<a href=\"../articles/pawn-term-redeem.html\">流當期限與續當規則</a>。</p>"),
+        "fee": ("費用怎麼看？利息以外的錢", "<p>當舖依法只能收利息與倉棧費，倉棧費上限為當金的 5%（當舖業法第 20 條，見<a href=\"../articles/pawn-storage-fee.html\">倉棧費上限</a>）。我們免代辦費，可提前還款，無違約金。每一項費用都要寫在契約上。</p>"),
+        "amount": ("不一定要借滿，先算好月繳", "<p>能估的金額不等於該借的金額。24 期試算：5 萬月繳約 2,796 元、10 萬約 5,591 元、20 萬約 11,183 元；建議月繳不超過收入的三分之一。</p>"),
+        "scam": ("汽車借款要避開的陷阱", "<p>要你把車過戶到對方名下、交出存摺提款卡或密碼、借款前先收費、不給書面契約，都是警訊。可先看<a href=\"../articles/legal-pawnshop-check.html\">合法當舖怎麼分辨</a>，或撥 165 反詐騙專線查證。</p>"),
+    }),
+}
+CASE_BY_ID = {c[6]: c for c in CASES}
+LOCAL_PAGES = []   # 下方 LOCAL_PAGES_DATA 定義；順序＝入口區塊顯示順序
+LOCAL_POS = {"桃園": 0, "台中": 1, "嘉義": 2, "台南": 3, "高雄": 4, "屏東": 5}   # 由北到南，用來找「鄰近縣市」
+
+def local_cta(slug, where):
+    return f"../consult.html?{LOCAL_UTM}{slug}"
+
+def local_entry(pre, full=False):
+    """首頁（精簡）與借款知識頁（完整）的「各地區借款」入口區塊"""
+    if not LOCAL_SEO or not LOCAL_PAGES: return ""
+    by = {}
+    for p in LOCAL_PAGES: by.setdefault(p["county"], []).append(p)
+    css = '<style>.lp-hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.lp-hub .card{padding:14px 16px}.lp-hub b{display:block;color:var(--navy);font-size:17px;margin-bottom:6px}.lp-hub a{display:inline-block;margin:0 8px 4px 0;font-weight:700;color:var(--navy-2)}</style>'
+    if not full:   # 首頁：一排小膠囊，不佔版面
+        css = '<style>.lp-pills{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}.lp-pills a{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700;font-size:15px;color:var(--navy-2)}</style>'
+        pills = "".join(f'<li><a href="{pre}local/{p["slug"]}.html">{p["kw"]}</a></li>' for p in LOCAL_PAGES)
+        return f'{css}<section id="local" style="padding-top:0"><div class="wrap"><h2 class="h2">各地區借款</h2><p class="intro">北中南皆有合作的實體店面，依縣市與當品整理評估重點與月繳試算：</p><ul class="lp-pills">{pills}</ul></div></section>'
+    cards = "".join(f'<div class="card"><b>{c}</b>' + "".join(f'<a href="{pre}local/{p["slug"]}.html">{p["kw"]}</a>' for p in ps) + '</div>' for c, ps in by.items())
+    return f'{css}<section class="alt" id="local"><div class="wrap"><h2 class="h2">各地區借款</h2><p class="intro">北中南皆有合作的實體店面。依縣市與當品（機車、汽車）整理評估重點、準備資料與月繳試算：</p><div class="lp-hub">{cards}</div></div></section>'
+
+def local_links_for_article(slug):
+    if not LOCAL_SEO: return ""
+    return "".join(f'<li><a href="../local/{p["slug"]}.html">{p["title"].split("｜")[0]}</a></li>' for p in LOCAL_PAGES if LOCAL_ITEMS[p["item"]]["art"] == slug)
+
+def build_local(W):
+    if not LOCAL_SEO: return
+    os.makedirs(os.path.join(OUT, "local"), exist_ok=True)
+    css = ('<style>.lp-keys{list-style:none;padding:0;margin:14px 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.lp-keys li{background:var(--sky);border-radius:8px;padding:8px 12px;font-weight:700;color:var(--navy);font-size:15px}'
+           '.lp-top{margin:4px 0 8px}.lp-src{font-size:13px;color:var(--muted);line-height:1.6}.lp-src a{color:var(--muted)}.article .cases .grid{grid-template-columns:1fr}.lp-rel{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.lp-rel a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700;color:var(--navy-2)}'
+           '@media (max-width:620px){.lp-keys{grid-template-columns:1fr}}</style>')
+    for p in LOCAL_PAGES:
+        it = LOCAL_ITEMS[p["item"]]; c, slug = p["county"], p["slug"]; cta = local_cta(slug, "")
+        keys = ["合法當舖，月利率 2.5% 照規定", f"可評估免留車，車照常{it['verb']}", "初步評估不查聯徵、不留紀錄", "免代辦費，可提前還款，無違約金", "信用不良、已經有借也可以評估"]
+        secs = "".join(f'<h2>{it["topics"][k][0].format(c=c)}</h2>{it["topics"][k][1].format(c=c)}' for k in p["topics"])
+        lh, lhtml = p["local"]
+        src = "".join(f'<br>・<a href="{u}" rel="nofollow noopener" target="_blank">{n}</a>' for n, u in p.get("src", []))
+        local_html = f'<h2>{lh}</h2>{lhtml}' + (f'<p class="lp-src">資料來源：{src}</p>' if src else "")
+        # 案例：縣市＋當品都相符 → 「X近期成交案例」；沒有的話可放「同當品、鄰近縣市」一則（near_cases）→「鄰近地區成交案例」（卡片上會寫出縣市）
+        cs = [CASE_BY_ID[i] for i in p.get("cases", [])] or [CASE_BY_ID[i] for i in p.get("near_cases", [])]
+        if not p.get("cases") and p.get("near_cases"): p = dict(p, cases_h="鄰近地區成交案例")
+        cases_html = ""
+        if cs:
+            cards = "".join(f'<div class="case"><img class="av" src="../assets/img/cases/{im}.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="cb"><div class="who"><b>{cc} {n}</b><span class="amt">{a}</span></div><div class="meta">{j}{("・" + pp) if pp else ""}</div><p>{t}</p></div></div>' for cc, n, j, pp, a, t, im in cs)
+            cases_html = f'<h2>{p.get("cases_h", c + "近期成交案例")}</h2><div class="cases"><div class="grid">{cards}</div></div>'
+        faq = p["faq"]
+        same_c = [o for o in LOCAL_PAGES if o["county"] == c and o is not p]
+        near = sorted([o for o in LOCAL_PAGES if o["item"] == p["item"] and o is not p], key=lambda o: abs(LOCAL_POS[o["county"]] - LOCAL_POS[c]))[:3]
+        rel_local = "".join(f'<li><a href="{o["slug"]}.html">{o["kw"]}</a></li>' for o in same_c + near)
+        arts = [a for s in [it["art"]] + p.get("arts", []) for a in ARTICLES if a["slug"] == s]
+        rel_arts = "".join(f'<li><a href="../articles/{a["slug"]}.html">{a["title"]}</a></li>' for a in arts)
+        body = f'''{css}<div class="wrap"><nav class="crumbs" aria-label="麵包屑"><a href="../index.html">首頁</a> › <a href="../knowledge.html#local">各地區借款</a> › {p["kw"]}</nav>
+<article class="article lp"><span style="display:inline-block;font-size:12px;background:#eef4fb;color:#163a6e;border-radius:20px;padding:1px 10px;font-weight:700;margin-top:18px">{c}・{it["name"]}借款</span>
+<h1>{p["h1"]}</h1><p class="meta">{B}編輯部・更新於 {p["published"]}</p>
+<p><strong>{p["lead"]}</strong></p>
+<ul class="lp-keys">{"".join(f"<li>{k}</li>" for k in keys)}</ul>
+<p class="lp-top"><a class="btn" href="{cta}" data-cta="local-top" data-lp-cta>免費評估{c}{it["name"]}借款 <span class="arr"></span></a></p>
+{p["intro"]}{secs}{local_html}{cases_html}
+<h2>{it["name"]}借款月繳試算</h2>{pay_table()}<p class="rate-note">※ {C.RATE_NOTE}</p>
+<h2>常見問題</h2>{faq_html(faq)}
+<p class="note">本頁為一般性資訊整理，不構成個別財務建議；實際借款金額、利率、期數與費用，以合作當舖核定及契約為準。</p>
+<div class="cta-band" style="--cta:url(../img/cta-city.jpg);margin:32px 0"><h2>{p["cta_h"]}</h2><p>免費評估、不查聯徵，專人依您選的時段聯繫，聽完條件再決定。</p><a class="btn" href="{cta}" data-cta="local-band" data-lp-cta>預約真人顧問 <span class="arr"></span></a></div>
+<h2>其他地區與當品</h2><ul class="lp-rel">{rel_local}</ul>
+<h2>延伸閱讀</h2><ul>{rel_arts}</ul></article></div>
+<script>(function(){{try{{var s=JSON.parse(sessionStorage.getItem("src_last")||"null");if(s&&s.utm_source&&s.utm_source!=="site")[].forEach.call(document.querySelectorAll("a[data-lp-cta]"),function(a){{a.href=a.href.split("?")[0]}})}}catch(e){{}}}})();</script>'''
+        url = C.SITE_URL + "/local/" + slug + ".html"
+        ld = [{"@context": "https://schema.org", "@type": "Service", "name": p["kw"], "serviceType": f"{it['name']}借款媒合（合法當舖）", "description": p["desc"], "url": url,
+               "provider": {"@type": "FinancialService", "name": B, "url": C.SITE_URL + "/"}, "areaServed": [{"@type": "AdministrativeArea", "name": x} for x in (p["area"] if isinstance(p.get("area"), list) else [p.get("area", c)])]},
+              crumbs_ld([("首頁", ""), ("各地區借款", "knowledge.html#local"), (p["kw"], "local/" + slug + ".html")]), faq_ld(faq)]
+        W(f"local/{slug}.html", page(f"local/{slug}.html", p["title"], p["desc"], body, "knowledge.html", ld, it["img"], published=None))
+
+# ---- 在地頁資料（加縣市＝加一筆）。在地段落的數字都來自下列官方出處（2026-12-29 查證原表）----
+SRC_MOTC = ("交通部統計處「113年民眾日常使用運具狀況調查」統計表，附表11 外出民眾運具次數市占率（按居住縣市）", "https://www.motc.gov.tw/ch/app/data/doc?id=56&module=survey&detailNo=1387600371127422976&serno=202506260000&type=s")
+SRC_TC = ("臺中市政府交通局「113年統計年報」表2-1 臺中市機動車輛登記數", "https://www.traffic.taichung.gov.tw/df_ufiles/f/113年臺中市政府交通局統計年報.pdf")
+_F = {   # 常用 FAQ（各頁再配上自己特有的題目）
+    "nokeep_s": ("機車免留車，借款期間可以照常騎嗎？", "可以先評估。免留車是車子由您繼續使用，一般會簽書面契約並辦理動產抵押登記；能不能辦、可以借多少，依車況與個案條件由合作當舖評估。"),
+    "nokeep_c": ("汽車免留車，車子真的可以照常開嗎？", "可以先評估。免留車一般依動產擔保交易法辦理動產抵押，車子由您繼續使用，但會簽書面契約並辦理登記，還清前通常不能任意過戶或再設定其他擔保。"),
+    "m5": ("機車借 5 萬，每月要繳多少？", "以月利率 2.5%、24 期本息平均攤還試算，每月約 2,796 元，總還款約 67,104 元。實際金額、利率與期數依合作當舖核定為準。"),
+    "m10": ("借 10 萬每月要繳多少？", "以月利率 2.5%、24 期本息平均攤還試算，每月約 5,591 元，總還款約 134,184 元。實際金額、利率與期數依合作當舖核定為準。"),
+    "m20": ("汽車借 20 萬，每月要繳多少？", "以月利率 2.5%、24 期本息平均攤還試算，每月約 11,183 元，總還款約 268,392 元。能不能借到這個金額依車況與還款能力評估，實際以合作當舖核定為準。"),
+    "credit": ("信用不良，或已經有其他借款，還能評估嗎？", "可以先評估。信用不良、遲繳、協商中、已經有借款，都可以先評估看看；初步評估不查聯徵、不留紀錄。"),
+    "prepay": ("手頭寬裕了，可以提前還清嗎？", "可以提前還款，無違約金。"),
+    "fee": ("申請前要先付任何費用嗎？", "不用。免代辦費，我們不會在撥款前向您收取任何費用，也不會要求您交付存摺、提款卡或密碼；有人這樣要求，請撥 165 反詐騙專線查證。"),
+    "cash": ("沒有薪轉、領現金，可以辦機車借款嗎？", "可以先評估。滿 20 歲、有工作就可以先評估，現金薪、打工收入都可以說明，實際條件依合作當舖核定為準。"),
+    "installment": ("機車還在分期，可以拿來借款嗎？", "要看分期狀況與車籍是否有設定，不是一律不行。建議帶著分期繳款紀錄先評估，由合作當舖確認是否能辦理。"),
+    "family_s": ("機車登記在家人名下，可以借嗎？", "通常需要車主本人到場或另外確認，各家當舖規定不同。為了保障雙方，不建議用不是自己名下的車借款。"),
+    "name_c": ("車子登記在配偶或家人名下，可以辦汽車借款嗎？", "一般要由登記的車主本人辦理，或依合作當舖規定另外確認。用不是自己名下的車借款容易有糾紛，建議先跟顧問說明實際狀況。"),
+    "old_s": ("機車車齡比較久，還能借嗎？", "不是一律不行。車齡越新、里程越少，殘值通常越高；車齡較久的車，會依車況、車款行情評估，可借金額可能比較少。"),
+    "loanleft": ("車貸還沒繳完，可以辦汽車借款嗎？", "不一定不能辦，但評估會比較細，要看原本車貸的餘額、繳款狀況與車價。建議先整理好貸款餘額與繳款紀錄再申請評估。"),
+    "transfer": ("汽車借款要把車過戶給當舖嗎？", "免留車一般是辦理動產抵押登記，車子還是登記在您名下，不是過戶。若有人要求先把車過戶到對方或第三人名下，請特別小心並先確認契約內容。"),
+}
+LOCAL_PAGES.extend([
+    dict(slug="taichung-scooter-loan", county="台中", area="台中市", item="scooter", kw="台中機車借款", published="2026-12-29",
+         title="台中機車借款｜合法當舖、免留車評估、月繳試算｜超信AI", h1="台中機車借款：合法當舖評估，車照常騎",
+         desc="台中機車借款怎麼辦？整理當舖評估重點、準備資料、免留車的意思與流程；月利率 2.5%、24 期試算借 5 萬月繳 2,796 元。初步評估不查聯徵，北中南皆有合作實體店面。",
+         lead="依交通部 113 年調查，台中市民外出約有近五成的運具次數是騎機車。需要週轉、又不想把車交出去，可以先了解免留車怎麼評估。",
+         intro="<p>這頁整理台中朋友用機車借款前最常問的幾件事：當舖會看什麼、要帶什麼、免留車是什麼意思、從填表到撥款怎麼走，以及小額週轉的金額怎麼抓。看完再決定要不要評估，不用急。</p>",
+         topics=["eval", "docs", "nokeep", "flow", "amount"],
+         local=("台中外出騎機車的比例", "<p>依交通部統計處 113 年「民眾日常使用運具狀況調查」，台中市民外出的運具次數中，機車約占 48.8%，高於全國的 43.7%；機車加上汽車等私人機動運具合計約 81.6%，公共運輸約 9.0%。台中市政府交通局統計年報也顯示，113 年底台中市登記的機車約 187.6 萬輛，每千人約 656 輛。</p><p>如果機車是每天要用的代步工具，借款時可以先評估免留車，借款期間車子照常騎。</p><p>在台中也有合作的實體店面；填表後專員會依你選的時段來電，說明可以到哪裡驗車、要帶什麼。</p>"),
+         src=[SRC_MOTC, SRC_TC], cases=[],
+         faq=[("在台中用機車借款，要到店裡辦嗎？", "需要。驗車與核對身分要本人到合作的實體店面；填表後專員會先說明地點與要帶的東西。"), _F["nokeep_s"], _F["m5"], _F["credit"]],
+         cta_h="台中的機車族，先免費評估看看", arts=["pawn-loan-monthly-payment", "legal-pawnshop-check"]),
+    dict(slug="taichung-car-loan", county="台中", area="台中市", item="car", kw="台中汽車借款", published="2026-12-29",
+         title="台中汽車借款｜免留車評估、車照常開、月繳試算｜超信AI", h1="台中汽車借款：免留車怎麼評估、能借多少",
+         desc="台中汽車借款評估看什麼？說明車況、車貸與還款能力怎麼影響金額，免留車的動產抵押是什麼，以及借 10 萬月繳 5,591 元的試算。合法當舖，初步評估不查聯徵。",
+         lead="想用車週轉，又每天要開車上班、接送小孩？先看懂台中汽車借款的評估重點、免留車的意思，以及借 10 萬、20 萬每月要繳多少。",
+         intro="<p>汽車借款的金額通常比機車大，評估也比較細。下面依序說明合作當舖會看哪些地方、要準備哪些資料、免留車在法律上是怎麼設定，最後用月繳試算幫你抓一個繳得起的金額。</p>",
+         topics=["eval", "docs", "nokeep", "flow", "amount"],
+         local=("台中開車的比例，六都最高", "<p>依交通部統計處 113 年調查，台中市民外出使用自用小客車的運具次數約占 31.4%，在六都中最高，也高於全國的 26.6%；私人機動運具合計約 81.6%。台中市政府交通局統計年報顯示，113 年底台中市登記的小客車約 103.4 萬輛、機車約 187.6 萬輛（每千人約 656 輛）。同一份運具調查裡，台中機車約占 48.8%，汽車和機車在台中都很常見。</p><p>車子每天要用的話，借款期間很難交出去，汽車借款可以先評估免留車。</p><p>合作的實體店面北中南都有，台中的車主送出表單後，專員會先電話了解車況與車貸，再約時間驗車。</p>"),
+         src=[SRC_MOTC, SRC_TC], cases=["c4"],
+         faq=[("住台中山線或海線，也可以申請嗎？", "可以。填表時現居縣市選台中市，專員依您選的時段聯繫，再說明就近的合作店面。"), _F["nokeep_c"], _F["m10"], _F["name_c"], ("台中哪裡可以辦理？", "到合作的實體店面驗車與簽約。填表時現居縣市選台中市，專員聯繫時會告訴您地點。")],
+         cta_h="台中的車主，先免費評估看看", arts=["pawn-loan-monthly-payment", "legal-pawnshop-check"]),
+    dict(slug="kaohsiung-scooter-loan", county="高雄", area="高雄市", item="scooter", kw="高雄機車借款", published="2026-12-29",
+         title="高雄機車借款｜免留車評估・借5萬月繳2,796元｜超信AI", h1="高雄機車借款：每天要騎車，也可以先評估",
+         desc="高雄機車借款怎麼估價？說明車況與還款能力怎麼影響金額、留車與免留車的差別、留車到期要注意什麼，以及小額借款常見陷阱。合法當舖，初步評估不查聯徵。",
+         lead="依交通部 113 年調查，高雄外出騎機車的運具次數占比是六都最高。需要一筆小額週轉、又不能沒有車騎，這頁整理機車借款的估價方式、留車與免留車的差別，以及借款前要避開的陷阱。",
+         intro="<p>不少人擔心機車一拿去借款就不能騎。其實除了把車交給當舖保管的留車，也可以評估免留車。先把兩種方式的差別看懂，再決定哪一種適合自己。</p>",
+         topics=["eval2", "docs2", "nokeep2", "term", "scam"],
+         local=("高雄的機車使用比例，六都第一", "<p>依交通部統計處 113 年調查，高雄市民外出的運具次數中，機車約占 55.1%，在六都中最高，比全國的 43.7% 高出約 11 個百分點；私人機動運具合計約 81.2%，公共運輸約 10.2%。開車（自用小客車）約 24.4%，低於全國的 26.6%，在高雄外出騎車比開車普遍得多。</p><p>如果機車每天都要騎，借款時能不能繼續騎，可能比能借多少更重要。</p><p>南部同樣有合作的實體店面，高雄的朋友填完表，由專員打電話說明就近辦理的地點與流程。</p>"),
+         src=[SRC_MOTC], cases=[], near_cases=["c7"],   # 屏東（鄰近）機車
+         faq=[("每天要騎車上班或送外送，機車可以不留在當舖嗎？", "可以先評估免留車。車子由您繼續使用，一般會簽書面契約並辦理動產抵押登記；能不能辦依車況與個案條件而定。"), _F["old_s"], _F["prepay"], ("高雄要去哪裡辦理？", "填表後由專員聯繫說明地點；驗車與核對身分需要本人到場。")],
+         cta_h="高雄的朋友，先免費評估", arts=["id-document-loan-risk", "legal-pawnshop-check"]),
+    dict(slug="kaohsiung-car-loan", county="高雄", area="高雄市", item="car", kw="高雄汽車借款", published="2026-12-29",
+         title="高雄汽車借款｜免留車、車貸未繳完也可評估｜超信AI", h1="高雄汽車借款：車貸還沒繳完、協商中，也可以先評估",
+         desc="高雄汽車借款，車子還有貸款或正在跟銀行協商也可以先評估。說明汽車估價三件事、免留車與留車比較、車貸未繳完怎麼處理與常見陷阱。合法當舖，初步評估不查聯徵。",
+         lead="車子還有貸款、或正在跟銀行協商，是很多人以為借不到的原因。這頁說明高雄汽車借款怎麼評估、免留車與留車差在哪，以及車貸還沒繳完要準備什麼。",
+         intro="<p>汽車借款不是只看車價。車子身上還有沒有貸款、你目前的收入與每月負擔，都會影響可以安排的金額。下面一段一段說明，最後附上高雄近期一則用汽車評估的成交案例。</p>",
+         topics=["eval2", "docs2", "nokeep2", "loanleft", "scam"],
+         local=("高雄的用車情況", "<p>依交通部統計處 113 年調查，高雄市民外出使用自用小客車的運具次數約占 24.4%，機車約 55.1%，私人機動運具合計約 81.2%。這個比例低於全國的 26.6%，公共運輸約 10.2%。在高雄，開車的比例比騎車低，但只要家裡的車是上班、接送或載貨要用的，借款期間就很難交出去，所以通常會先評估免留車。</p><p>高雄的車主填表後，專員會先在電話裡確認車貸與車況，再說明可以到哪一間合作店面驗車。</p>"),
+         src=[SRC_MOTC], cases=["c1"],
+         faq=[_F["loanleft"], ("正在跟銀行協商，還能用汽車評估嗎？", "可以先評估。協商中、信用不良也可以評估看看，合作當舖會看車況、原有貸款與您的還款能力；初步評估不查聯徵、不留紀錄。"), ("高雄汽車借款，車子要開到店裡嗎？", "要。驗車需要看車子本身，請本人開到合作店面，帶身分證、行照與駕照；地點由專員聯繫時說明。"), ("汽車借款可以提早還清嗎？會不會多收錢？", "可以提前還款，無違約金。實際還款方式依契約為準。")],
+         cta_h="高雄的車主，先免費評估", arts=["negotiation-borrow", "bad-credit-loan"]),
+    dict(slug="chiayi-scooter-loan", county="嘉義", area=["嘉義市", "嘉義縣"], item="scooter", kw="嘉義機車借款", published="2026-12-29",
+         title="嘉義機車借款｜嘉義市、嘉義縣皆可評估・免留車｜超信AI", h1="嘉義機車借款：嘉義市、嘉義縣都可以先評估",
+         desc="嘉義機車借款，嘉義市、嘉義縣都可以申請評估。整理機車估價重點、要帶的資料、免留車是什麼、車還在分期怎麼辦，以及利息以外的費用。合法當舖，初步評估不查聯徵。",
+         lead="嘉義市、嘉義縣外出騎機車的運具次數占比都高於全國平均。這頁整理嘉義機車借款的評估重點、車還在分期怎麼辦，以及利息以外有哪些費用要看清楚。",
+         intro="<p>用機車借款前，常見的兩個疑問是：「我住的地方離市區有點遠，也可以申請嗎？」「車還在繳分期，可以借嗎？」這兩題下面都有答案，也整理了估價重點和費用怎麼看。</p>",
+         topics=["eval", "docs2", "nokeep2", "installment", "fee"],
+         local=("嘉義市、嘉義縣的交通特性", "<p>依交通部統計處 113 年調查，嘉義市民外出的運具次數中機車約占 52.1%、嘉義縣約 48.1%，都高於全國的 43.7%；公共運輸則分別只有約 4.2% 與 4.4%，遠低於全國的 15.2%。私人機動運具合計，嘉義市約 85.3%、嘉義縣約 85.7%。</p><p>公共運輸比例低的地方，車子每天要用的話，借款時可以先評估免留車。填表時現居縣市選「嘉義市」或「嘉義縣」都可以。</p><p>嘉義市、嘉義縣的朋友都可以填表，專員會依你住的地方，說明就近的合作店面。</p>"),
+         src=[SRC_MOTC], cases=[],
+         faq=[("住在嘉義縣、不在嘉義市區，也可以申請嗎？", "可以。填表時現居縣市選嘉義縣即可，專員會依您選的時段聯繫，說明就近辦理的方式。"), ("用機車評估，會影響我的信用紀錄嗎？", "初步評估不查聯徵、不留紀錄。實際辦理時的審核方式，依合作當舖規定與契約為準。"), _F["cash"], ("協商中或有卡債，也可以用機車評估嗎？", "可以先評估。協商中、有卡債或已經有其他借款，都可以先跟顧問說明；初步評估不查聯徵、不留紀錄。")],
+         cta_h="嘉義的朋友，先免費評估", arts=["no-payroll-loan", "pawn-storage-fee"]),
+    dict(slug="chiayi-car-loan", county="嘉義", area=["嘉義市", "嘉義縣"], item="car", kw="嘉義汽車借款", published="2026-12-29",
+         title="嘉義汽車借款｜免留車評估、借10萬月繳5,591元｜超信AI", h1="嘉義汽車借款：車照常開，條件先說清楚",
+         desc="嘉義汽車借款怎麼評估？說明汽車估價重點、要準備的資料、留車與免留車比較、留車的當期與流當，以及費用怎麼看。嘉義市、嘉義縣都可評估，初步評估不查聯徵。",
+         lead="嘉義外出開車的運具次數占比高於全國平均。這頁說明嘉義汽車借款怎麼評估、選留車要注意的當期與流當，以及利息以外的費用。",
+         intro="<p>汽車借款有留車和免留車兩種方式，差別在車子由誰保管、法律上怎麼設定擔保。下面先說評估重點與準備資料，再用一張表比較兩種方式，最後提醒費用要看哪裡。</p>",
+         topics=["eval", "docs2", "nokeep2", "term", "fee"],
+         local=("嘉義的用車比例", "<p>依交通部統計處 113 年調查，嘉義市民外出使用自用小客車的運具次數約占 32.2%、嘉義縣約 33.3%，都高於全國的 26.6%；公共運輸只占約 4.2% 與 4.4%。同一份調查中，嘉義市、嘉義縣的私人機動運具合計約 85.3% 與 85.7%，機車則約 52.1% 與 48.1%。也就是說，嘉義外出開車的比例比全國平均高，汽機車加起來超過八成。</p><p>住在嘉義縣的鄉鎮也沒關係，送出表單後由專員來電，告訴你較近的合作店面與要帶的資料。</p>"),
+         src=[SRC_MOTC], cases=[],
+         faq=[("住嘉義縣，可以辦汽車借款嗎？", "可以先評估。填表時現居縣市選嘉義縣，專員會聯繫說明就近辦理的方式；驗車與核對身分需要本人到場。"), ("嘉義汽車借款，車子可以繼續開去上班嗎？", "可以先評估免留車：簽書面契約並辦理動產抵押登記，車子照常使用；能不能辦依車況與個案條件而定。"), _F["m20"], _F["fee"]],
+         cta_h="嘉義的車主，先免費評估", arts=["pawn-term-redeem", "pawn-storage-fee"]),
+    dict(slug="tainan-scooter-loan", county="台南", area="台南市", item="scooter", kw="台南機車借款", published="2026-12-29",
+         title="台南機車借款｜驗車準備、免留車評估、月繳試算｜超信AI", h1="台南機車借款：驗車前要準備什麼、能借多少",
+         desc="台南機車借款怎麼估價、要帶哪些資料？整理驗車前的小準備、留車與免留車比較，以及小額週轉的金額怎麼抓。合法當舖、月利率 2.5%，初步評估不查聯徵。",
+         lead="台南的公共運輸比例在六都中最低，出門多半靠自己的車。這頁整理台南機車借款怎麼估價、要帶哪些資料、驗車前可以先做的準備，以及月繳怎麼抓。",
+         intro="<p>第一次用機車借款，最怕的是到了現場才發現少帶東西，或估出來的金額跟想像差很多。先把準備清單和估價的方式看懂，評估會順很多。</p>",
+         topics=["eval2", "docs", "nokeep2", "prep", "amount"],
+         local=("台南的交通，多半靠自己的車", "<p>依交通部統計處 113 年調查，台南市民外出的運具次數中，私人機動運具合計約 85.1%，是六都最高；公共運輸約 4.9%，是六都最低；其中機車約 53.1%，高於全國的 43.7%；自用小客車約 29.4%，也高於全國的 26.6%。</p><p>車子每天要用的話，可以先評估免留車；驗車前把資料備齊，也能少跑一趟。</p><p>台南的朋友填表後，專員會先在電話裡確認要帶的資料，減少到合作店面來回跑。</p>"),
+         src=[SRC_MOTC], cases=[],
+         faq=[_F["family_s"], ("驗車時要把機車騎到店裡嗎？", "要。驗車需要看機車本身，請本人騎到合作店面，帶上身分證與行照；地點由專員聯繫時說明。"), ("台南機車借款，申請要先繳錢嗎？", "不用先繳任何費用，也免代辦費。有人要求先匯款或交出存摺、提款卡，請撥 165 反詐騙專線查證。"), ("機車改裝過，會影響估價嗎？", "可能會。大幅改裝有時反而不好估價，評估時把改裝的部分照實說明，由合作當舖依車況判斷。")],
+         cta_h="台南的朋友，先免費評估", arts=["pawn-loan-process", "interest-rate-convert"]),
+    dict(slug="tainan-car-loan", county="台南", area="台南市", item="car", kw="台南汽車借款", published="2026-12-29",
+         title="台南汽車借款｜免留車、動產抵押一次看懂｜超信AI", h1="台南汽車借款：免留車的動產抵押是什麼",
+         desc="台南汽車借款免留車怎麼辦？說明動產抵押的書面契約與登記、汽車估價三件事、準備資料、流程與費用。合法當舖，信用不良也可評估，初步評估不查聯徵。",
+         lead="免留車聽起來方便，但它在法律上到底怎麼設定？這頁用白話說明台南汽車借款的免留車、評估重點、準備資料與流程，讓你簽約前心裡有底。",
+         intro="<p>很多人聽到「免留車」會擔心是不是比較不正式。其實免留車因為車子不在當舖手上，更需要書面契約與登記來保障雙方。下面從評估開始，一步一步說明。</p>",
+         topics=["eval2", "docs", "nokeep", "term", "fee"],
+         local=("台南的用車情況", "<p>依交通部統計處 113 年調查，台南市民外出使用自用小客車的運具次數約占 29.4%，高於全國的 26.6%；私人機動運具合計約 85.1%，是六都最高；公共運輸約 4.9%，是六都最低；機車約 53.1%。車子每天要用的話，汽車借款可以先評估免留車。</p><p>合作的實體店面北中南都有；台南的車主可以先填表，由專員說明動產抵押的流程與就近辦理的地點。</p>"),
+         src=[SRC_MOTC], cases=[], near_cases=["c1"],   # 高雄（鄰近）汽車
+         faq=[("台南汽車借款，跟機車借款差在哪？", "汽車的估價範圍通常比較大，評估也會多看原本的車貸與車籍；機車準備資料比較簡單、金額多半較小。兩種都可以評估免留車，依合作當舖核定為準。"), _F["transfer"], ("信用不良，汽車借款還能評估嗎？", "可以先評估。遲繳、協商中、信用不良都可以評估看看，合作當舖會看車況與還款能力，不是只看信用紀錄。"), ("台南汽車借 10 萬，每月繳多少？", "以月利率 2.5%、分 24 期試算，每月約 5,591 元，24 期總共約 134,184 元；實際依合作當舖核定為準。")],
+         cta_h="台南的車主，先免費評估", arts=["pawn-loan-process", "bad-credit-loan"]),
+    dict(slug="taoyuan-scooter-loan", county="桃園", area="桃園市", item="scooter", kw="桃園機車借款", published="2026-12-29",
+         title="桃園機車借款｜分期中也可評估・免留車｜超信AI", h1="桃園機車借款：車還在分期，也可以先問",
+         desc="桃園機車借款，車還在分期、沒有薪轉也可以先評估。整理機車估價重點、要帶的資料、留車與免留車比較與申請流程，附桃園近期成交案例。合法當舖，初步評估不查聯徵。",
+         lead="機車還在繳分期、或領的是現金薪，常被以為不能借。這頁整理桃園機車借款的評估方式、準備資料與流程，以及桃園近期一則用機車評估的案例。",
+         intro="<p>想借的金額和評估出來的金額，有時候會有落差。先了解當舖怎麼估價、自己每月能負擔多少，就比較能抓出合理的數字。</p>",
+         topics=["eval2", "docs2", "nokeep", "flow", "installment"],
+         local=("桃園外出的運具比例", "<p>依交通部統計處 113 年調查，桃園市民外出的運具次數中，機車約占 42.3%，和全國的 43.7% 相近；公共運輸約 12.9%，私人機動運具合計約 73.1%；自用小客車約 29.3%，略高於全國的 26.6%。</p><p>北部也有合作的實體店面，桃園的朋友填表後，專員會依你選的時段聯繫，說明在哪裡驗車。</p>"),
+         src=[SRC_MOTC], cases=["c5"],
+         faq=[_F["installment"], ("機車借款需要本人到場嗎？", "驗車與核對身分需要本人到場。當舖依當舖業法要查驗身分證件，現場查驗完就會還給您，身分證正本不要讓人帶走。"), ("機車可以借到 10 萬嗎？", "要看車款、車齡、車況與還款能力，沒有固定數字。評估後的金額可能比原本想借的少，顧問會說明可行的金額與月繳，您再決定。"), ("不住桃園市區，也可以申請嗎？", "可以。填表時現居縣市選桃園市，專員會依您選的時段聯繫，說明就近辦理的方式。")],
+         cta_h="桃園的朋友，先免費評估", arts=["no-payroll-loan", "pawn-loan-monthly-payment"]),
+    dict(slug="pingtung-scooter-loan", county="屏東", area="屏東縣", item="scooter", kw="屏東機車借款", published="2026-12-29",
+         title="屏東機車借款｜沒薪轉、務農也可評估・免留車｜超信AI", h1="屏東機車借款：沒有薪轉、務農，也可以先評估",
+         desc="屏東機車借款，沒有薪轉、務農或自營也可以先評估。整理機車估價方式、準備資料、免留車的意思、留車到期注意事項與費用，附屏東近期成交案例。初步評估不查聯徵。",
+         lead="沒有薪轉、務農或自營，也可以先評估。這頁說明屏東機車借款怎麼評估、要帶什麼、免留車的意思，以及選留車時到期日要怎麼注意。",
+         intro="<p>銀行看薪轉和勞保，合法當舖的評估方式不同：滿 20 歲、有工作就可以先評估，務農、自營、領現金都可以說明。下面整理機車借款前要知道的重點。</p>",
+         topics=["eval", "docs3", "nokeep", "term", "prep"],
+         local=("屏東騎機車的比例，本島最高", "<p>依交通部統計處 113 年調查，屏東縣民外出的運具次數中，機車約占 58.3%，是本島各縣市最高，全國平均是 43.7%；私人機動運具合計約 88.8%，公共運輸約 4.1%，自用小客車約 26.7%，和全國的 26.6% 差不多，騎車明顯比開車普遍。如果機車是每天要用的車，借款時可以先評估免留車。</p><p>住在屏東的鄉鎮也能申請；專員會在電話中說明就近的合作店面，以及驗車要準備什麼。</p>"),
+         src=[SRC_MOTC], cases=["c7"],
+         faq=[("住在屏東的鄉鎮，也可以申請嗎？", "可以。填表時現居縣市選屏東縣，專員會依您選的時段聯繫，說明就近辦理的方式。"), ("屏東的機車車齡比較久，也能評估嗎？", "可以先評估。車齡較久的機車殘值通常較低，可借金額可能比較少，但不是一律不行，依車況與車款行情判斷。"), ("務農或自營，收入不固定，要怎麼說明？", "照實說明目前的工作與大概的收入就可以，不一定要有薪轉或勞保。顧問會依您的狀況說明可行的方式，實際條件依合作當舖核定為準。"), ("屏東機車借款，評估要收費嗎？", "評估免費、免代辦費，撥款前不會向您收取任何費用。")],
+         cta_h="屏東的朋友，先免費評估", arts=["no-payroll-loan", "pawn-term-redeem"]),
+])
+for _p in LOCAL_PAGES: assert all(k in LOCAL_ITEMS[_p["item"]]["topics"] for k in _p["topics"]) and all(i in CASE_BY_ID for i in _p["cases"] + _p.get("near_cases", [])) and len(_p["faq"]) >= 3
 
 if __name__ == "__main__":
     build()

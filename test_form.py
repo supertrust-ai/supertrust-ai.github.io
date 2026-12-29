@@ -8,7 +8,7 @@ import site_config as C
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_shots"); os.makedirs(OUT, exist_ok=True)
 U = "http://127.0.0.1:5410/"
 G = C.GFORM
-EXPECT = {G["name"]: "測試王", G["phone"]: "0912345678", G["amount"]: "10～30 萬", G["birthday"]: "1990/06/05", G["job"]: "上班族（有薪轉）",
+EXPECT = {G["name"]: "測試王", G["phone"]: "0912345678", G["amount"]: "10～20 萬", G["birthday"]: "1990/06/05", G["job"]: "上班族（有薪轉）",
           G["county"]: "新竹縣", G["line"]: "未提供", G["time"]: "晚上 18:00–21:00"}
 CASES = [
     ("來源B", ["consult.html?utm_source=fb_b&utm_medium=messenger&utm_campaign=c1&utm_content=ad_test_001"],
@@ -37,7 +37,7 @@ with sync_playwright() as p:
             pg.screenshot(path=os.path.join(OUT, "m_consult_fold.png"))
             pg.click("#lead-form .submit"); pg.wait_for_timeout(1200)   # 等錯誤時的平滑捲動結束
             print("errors shown:", pg.locator(".err.show").count(), pg.locator(".err.show").all_inner_texts())
-        pg.fill("#name", "測試王"); pg.fill("#phone", "0912-345-678"); pg.click("label.opt:has(input[name=amount][value='10～30 萬'])")
+        pg.fill("#name", "測試王"); pg.fill("#phone", "0912-345-678"); pg.click("label.opt:has(input[name=amount][value='10～20 萬'])")
         pg.fill("#county-input", "新竹縣"); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(250); pg.click("label.opt:has(input[name=time][value='晚上 18:00–21:00'])")
         pg.fill("#job", "上班族（有薪轉）"); pg.evaluate("document.activeElement.blur()");   # 離開工作欄（收起常見工作按鈕）
         pg.select_option("#by", "1990"); pg.select_option("[name=bm]", "6"); pg.select_option("[name=bd]", "5")
