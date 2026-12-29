@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-29 晚上　免留車「有機會免抵押」口徑＋Bing 驗證
+- **改了什麼**：老闆裁定首頁與舊文的「免抵押」保留（「我們介紹的有機會免抵押」）。這兩輪寫的「依個案辦理動產抵押登記」全部對齊成「依個案條件評估，有機會免抵押，部分個案需辦理動產抵押登記」；「還清前不能過戶」只寫在有登記的前提下。範圍：car-loan-no-keep-car、vehicle-loan-interest、scooter-pawn-loan、interest-rate-convert、pawn-storage-fee（寫回「也可評估免留車，有機會免抵押」）、10 個在地頁（`LOCAL_ITEMS` 與 `_F` 的免留車說明、高雄機車與嘉義汽車問答、台南汽車描述）、llms.txt。腳本 `_review/patch_mortgage_20261229.py`（產生腳本重跑會套用）。
+- **Bing**：`site_config.TRACKING["bing_verify"]`；首頁 `<head>` 加 `msvalidate.01` meta（只在首頁）；build 產生根目錄 `BingSiteAuth.xml`。
+- **還原**：`git revert` 這個 commit。
+
 ## 2026-12-29 晚上　口徑：我們媒合的方案都是免留車（月利率最高 2.5%）
 - **改了什麼**：老闆裁定「我們介紹的都是免留車，免留車月利率最高 2.5%」。利率文章共用結尾、interest-rate-convert、pawn-storage-fee、pawn-interest-*、vehicle-loan-interest 改成「我們媒合的方案都是免留車，月利率最高 2.5%（年利率最高 30%），實際利率、期數、費用依合作當舖核定與契約為準」，不寫免留車適用哪條法律上限；當舖業法只用在說明質當（留車）與當舖一般規定。car-loan-no-keep-car 補強成「機車、汽車借款免留車和留車差在哪？一張表看懂」（開頭答案、對比表、機車／汽車月繳例、問答 5 題、資料來源、更新日期）。scooter-pawn-loan、10 個在地頁（`LOCAL_ITEMS` 的 nokeep／nokeep2／term 與 3 頁的描述）把留車改成「當舖傳統做法（說明用）」，並連到對比文。llms.txt 服務說明加「媒合的方案皆為免留車」。「免抵押」未動（首頁與 4 篇舊文，待老闆決定）。
 - **腳本**：`_review/patch_nokeep_20261229.py`（產生腳本重跑會自動套用）；`_review/test_rate_20261229.py` 擴充對比文與口徑檢查。

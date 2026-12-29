@@ -23,6 +23,7 @@ TRACKING = {
     "meta_pixel": "1231239952734120",    # Meta 資料集「超信官網」
     "clarity": "zxco1w3hmq",       # Microsoft Clarity 專案 ID（熱點圖、錄影）；金融類：已設「嚴格遮罩」，感謝頁不載入、表單加 data-clarity-mask
     "gsc_verify": "",    # Google Search Console 驗證碼（meta 標籤 content）
+    "bing_verify": "6C12A294549DB339EBAE21818EC43F95",   # 2026-12-29 Bing 網站管理員工具驗證碼：首頁 meta msvalidate.01＋根目錄 BingSiteAuth.xml（build 產生）
 }
 
 # 表單送到既有的 Google 表單（formResponse，no-cors）→ 後端流程，網站這邊不用管
