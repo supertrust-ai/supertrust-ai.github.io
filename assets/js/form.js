@@ -3,7 +3,9 @@
    2026-12-23：金額／時段改大按鈕（radio，value 與 Google 表單選項完全相同）、手機底部「送出」浮動鈕、來源段加來源代碼 ch=B／A／W */
 (function () {
   var f = document.getElementById('lead-form'); if (!f) return;
-  var G = window.GFORM, started = false, t0 = Date.now(), done = {}, sending = false;
+  var G = window.GFORM, started = false, t0 = Date.now(), done = {}, sending = false, blocked = 0;
+  // 2026-12-29：Clarity 自訂標籤（篩錄影用：被擋第幾次、哪幾格錯、有沒有送出）；只放欄位代號，不放客人填的內容
+  var ctag = function (tags, ev) { try { if (window.clarity) { Object.keys(tags).forEach(function (k) { clarity('set', k, tags[k]); }); if (ev) clarity('event', ev); } } catch (e) {} };
   var $ = function (n) { return f.elements[n]; };
   var isGroup = function (el) { return el && el.length !== undefined && !el.tagName; };   // RadioNodeList（大按鈕單選）
   var val = function (n) { var el = $(n); if (!el) return ''; if (isGroup(el)) { for (var i = 0; i < el.length; i++) if (el[i].checked) return el[i].value; return ''; } return el.type === 'checkbox' ? el.checked : el.value; };
@@ -191,7 +193,9 @@
     var bad = Object.keys(rules).filter(function (n) { return !check(n); });
     showSum(bad);
     if (bad.length) {
-      track('form_error', { fields: bad.join(',') });
+      blocked++;
+      track('form_error', { fields: bad.join(','), attempt: blocked, n_bad: bad.length });   // 2026-12-29：只送欄位代號與次數，不送客人填的內容
+      ctag({ form_result: 'blocked', form_blocked: String(blocked), form_error_fields: bad.join(','), form_first_error: bad[0] }, 'form_blocked_' + Math.min(blocked, 3));
       // 2026-12-29：捲到第一個有問題的欄位並聚焦（單選大按鈕也聚焦到第一個選項；手機扣掉頂部固定頁首）
       goField(bad[0]);
       return;
@@ -214,7 +218,8 @@
       try { var kv = {}; p.forEach(function (v, k) { kv[k] = v; }); sessionStorage.setItem('lead_ctx', JSON.stringify({ name: $('name').value.trim(), phone: $('phone').value.replace(/[\s-]/g, ''), fields: kv })); } catch (e) {}   // 第二層：同一份表單再送一次（必填題沿用第一層），備註欄放補充資料，後端接回原本那筆
       location.href = 'thanks.html';
     };
-    track('form_submit', { county: $('county').value });
+    track('form_submit', { county: $('county').value, attempt: blocked + 1 });
+    ctag({ form_result: 'submitted', form_blocked: String(blocked) }, 'form_submit_ok');
     fetch(G.action, { method: 'POST', mode: 'no-cors', body: p }).then(go, function () {
       setSending(false);
       var m2 = document.getElementById('send-err'); m2.classList.add('show');

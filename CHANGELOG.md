@@ -6,6 +6,20 @@
 
 ---
 
+## 2026-12-29 下午　送出被擋時記錄是哪幾格（Clarity 標籤＋GA 參數）
+- **改了什麼**：`assets/js/form.js` 送出被擋時，GA `form_error` 多帶 `attempt`（第幾次被擋）、`n_bad`（幾格錯），`fields` 照舊（欄位代號，例如 phone,by,agree）；Clarity 設標籤 `form_result=blocked`、`form_blocked=<次數>`、`form_error_fields`、`form_first_error`，並記事件 `form_blocked_1／2／3`。送出成功時 GA `form_submit` 多帶 `attempt`，Clarity 設 `form_result=submitted` 並記事件 `form_submit_ok`。只送欄位代號與次數，**不送客人填的內容**。
+- **為什麼**：有客人在填表頁連按 3 次送出都被擋下，事後查不出是哪一格；之後可以在 Clarity 用標籤篩錄影、在 GA 看哪一格最常錯（GA 要先註冊自訂維度才看得到 fields／attempt）。
+- **測試**：本機 8 項（被擋兩次的標籤與事件、GA 參數、改對後送出的標籤、標籤與參數都不含姓名電話工作）全過；既有 60 項＋半填訊號 8 項照過。送出請求一律攔下。
+- **還原**：`git revert` 這個 commit。
+
+## 2026-12-29 下午　Search Console：sitemap 再提交＋在地頁要求建立索引（未改網站程式）
+- **先檢查**：sitemap 29 個網址（含 10 個 /local/ 在地頁），10 個在地頁都 200、canonical 指向自己、沒有 noindex、都在 sitemap 裡。
+- **sitemap**：12/28 提交的仍是「無法擷取」（明細寫「無法讀取 Sitemap」、已探索網頁 0）；今天重新提交一次，顯示「已成功提交 Sitemap」，狀態欄仍是「無法擷取」。
+- **要求建立索引（今天配額只剩 2 次）**：已送 local/taichung-scooter-loan、local/taichung-car-loan；送到第 3 個就出現「超過配額」。
+- **沒送到（明天補）**：local 的 kaohsiung-scooter-loan、kaohsiung-car-loan、chiayi-scooter-loan、chiayi-car-loan、tainan-scooter-loan、tainan-car-loan、taoyuan-scooter-loan、pingtung-scooter-loan（8 頁）；articles 的 no-payroll-loan、pawn-loan-monthly-payment、pawn-loan-process、pawn-storage-fee、pawn-term-redeem、scooter-pawn-loan（6 篇）。
+- **收錄狀態（網址審查抽查）**：首頁、consult、knowledge、bad-credit-loan、car-loan-no-keep-car、local/taichung-scooter-loan 都是「網址在 Google 服務中」（有送過要求的都收了）；沒送過的 no-payroll-loan 是「Google 無法辨識的網址」。「網頁」報表仍顯示已建立索引 1 頁（報表有延遲）。
+- **還原**：不需要。
+
 ## 2026-12-29　縣市 × 當品在地頁 10 頁
 - **改了什麼**：`build.py` 加 `LOCAL_ITEMS`（機車／汽車共用主題，每個主題兩三種寫法，重點條列＋連到既有文章）與 `LOCAL_PAGES`（每頁一筆：縣市、當品、標題、在地段落與出處、FAQ、案例編號），產生 `local/<slug>.html` 10 頁：台中、高雄、嘉義、台南 × 機車／汽車，加桃園、屏東機車。每頁有評估重點、準備資料、免留車說明、在地段落（交通部 113 年運具調查等官方數字，附出處；店面說明每頁一句、寫法各不同）、成交案例（只用 `CASES` 既有的：縣市＋當品相符放「X近期成交案例」；沒有的話可放同當品、鄰近縣市一則，標「鄰近地區成交案例」；案例區不放匿名說明小字）、月繳表、4～5 題 FAQ（FAQPage，各頁題目不重複）、Service＋BreadcrumbList schema。首頁加「各地區借款」一排連結、借款知識頁加入口區塊（`#local`）、機車／汽車兩篇文章的延伸閱讀加回連；sitemap 自動涵蓋（19 → 29 筆）。
 - **測試檔**：`test_form.py`、`test_form2.py` 的金額選項改成現行的（10～20 萬）。
@@ -13,7 +27,8 @@
 - **新增縣市**：在 `LOCAL_PAGES` 加一筆，`LOCAL_POS` 加位置 → build。
 - **關掉**：build 時設 `LOCAL_SEO=off`，產出與改版前逐位元組相同。
 - **測試**：`_review/test_local_seo_20261229.py` 77 項全過（RWD、meta 唯一、JSON-LD、站內連結、相似度、禁用詞、追蹤碼、CTA 來源）。
-- **還原**：`git revert` 這個 commit；或 `LOCAL_SEO=off` 重建。
+- **commit**：`db9964c`。正式站唯讀驗證 29 項全過（10 頁 200、手機 390 不破版、sitemap 29 筆、入口可點、追蹤碼、CTA 來源；未送任何名單）。
+- **還原**：`git revert db9964c`；或 `LOCAL_SEO=off` 重建。
 
 ## 2026-12-29　填表頁第一屏＋需求金額月付參考＋月繳表加 20 萬
 - **改了什麼**：
