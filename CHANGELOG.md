@@ -6,6 +6,15 @@
 
 ---
 
+## 2026-12-29 晚上　llms.txt＋4 篇文章補問答
+- **改了什麼**：
+  - `build.py` 加 `llms_txt()`，build 時產生 `docs/llms.txt`：一句話說明、主要頁面（首頁、預約真人顧問、借款知識、關於我們）、全部文章與 10 個在地頁（各附一行說明，取自頁面既有描述）、月繳對照（取自 `PLANS`：5 萬 2,796／10 萬 5,591／20 萬 11,183 元）、服務說明。
+  - 4 篇文章（legal-pawnshop-check、pawn-loan-monthly-payment、bad-credit-loan、pawn-loan-process）各補 4 題問答，頁面問答與 FAQPage 結構化資料同步產生；答案只用網站其他頁面既有的事實與數字（月繳數字直接引用 `PLANS`）。
+  - `articles_src/no-payroll-loan.json` 一處「高利貸」改為「利息過高的非法借貸」（全站禁用詞清零）。
+- **查證（未改）**：文章頁、在地頁 CTA 背景圖 `--cta:url(../img/cta-city.jpg)` 寫在 CSS 變數裡，瀏覽器以使用它的 `assets/css/site.css` 為基準解析，實際網址是 `/assets/img/cta-city.jpg`（線上 200）；不是壞圖，不需要改。
+- **測試**：`_review/test_geo_20261229.py`（llms.txt 網址對檔、FAQPage 題數＝頁面題數、全站禁用詞、CTA 背景圖載入、手機截圖）。
+- **還原**：`git revert` 這個 commit。
+
 ## 2026-12-29 下午　送出被擋時記錄是哪幾格（Clarity 標籤＋GA 參數）
 - **改了什麼**：`assets/js/form.js` 送出被擋時，GA `form_error` 多帶 `attempt`（第幾次被擋）、`n_bad`（幾格錯），`fields` 照舊（欄位代號，例如 phone,by,agree）；Clarity 設標籤 `form_result=blocked`、`form_blocked=<次數>`、`form_error_fields`、`form_first_error`，並記事件 `form_blocked_1／2／3`。送出成功時 GA `form_submit` 多帶 `attempt`，Clarity 設 `form_result=submitted` 並記事件 `form_submit_ok`。只送欄位代號與次數，**不送客人填的內容**。
 - **為什麼**：有客人在填表頁連按 3 次送出都被擋下，事後查不出是哪一格；之後可以在 Clarity 用標籤篩錄影、在 GA 看哪一格最常錯（GA 要先註冊自訂維度才看得到 fields／attempt）。

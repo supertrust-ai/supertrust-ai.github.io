@@ -1,0 +1,57 @@
+# 超信AI金融顧問
+
+> 全台合法立案當舖借款媒合與諮詢網站：AI 初步分析搭配真人顧問，免費評估、初步評估不查聯徵；本網站非銀行或金融機構，是否核貸與實際金額、利率、期數及費用，以合作當舖核定及契約為準。
+
+## 主要頁面
+
+- [首頁](https://supertrust-ai.github.io/): 合法當舖借款媒合介紹、方案重點、5 萬／10 萬／20 萬月繳表、常見問題與免費評估表單
+- [預約真人顧問（諮詢表單）](https://supertrust-ai.github.io/consult.html): 線上填表約 1 分鐘，滿 20 歲、有工作即可評估，專人依您選的時段聯繫
+- [借款知識](https://supertrust-ai.github.io/knowledge.html): 全部借款知識文章與各地區借款入口
+- [關於我們](https://supertrust-ai.github.io/about.html): 超信AI金融顧問專門媒合全台合法立案當舖，結合 AI 初步分析與真人顧問
+
+## 借款知識文章
+
+- [汽車借款免留車是什麼？和留車借款差在哪](https://supertrust-ai.github.io/articles/car-loan-no-keep-car.html): 汽車借款分留車與免留車兩種，差別在車子由誰保管、法律上怎麼設定擔保。本文用比較表說明兩者的流程、費用與風險，並提醒申辦前該確認的事項。
+- [更生和清算差在哪？消債條例兩條路怎麼選](https://supertrust-ai.github.io/articles/debt-relief-renewal-liquidation.html): 更生和清算都是消債條例給債務人的重生機會，但適用條件、對財產與生活的影響完全不同。本文用比較表整理兩者差異、聲請前要先協商的規定與常見誤解。
+- [八大借款難嗎？特殊行業借錢的合法管道與注意事項](https://supertrust-ai.github.io/articles/eight-industries-loan.html): 從事八大或特殊行業、收入多為現金，借錢常卡在沒有薪轉與勞保。本文說明八大借款為什麼難、合法管道有哪些、申請前怎麼準備，以及必須避開的高利與詐騙陷阱。
+- [證件借款安全嗎？交出存摺提款卡恐成人頭帳戶](https://supertrust-ai.github.io/articles/id-document-loan-risk.html): 標榜只要證件就能借的「證件借款」安全嗎？交出存摺、提款卡或密碼，可能讓帳戶變成人頭帳戶，觸犯洗錢防制法。本文說明法律後果、常見話術與合法借款管道。
+- [當舖利息怎麼算？月息、幾分利與年利率換算教學](https://supertrust-ai.github.io/articles/interest-rate-convert.html): 當舖利息怎麼算？本文教你月息、幾分利、年利率的換算方式，並以月利率2.5%、24期本息平均攤還實算借5萬與10萬的月繳與總還款，讓你借錢前就算得清清楚楚。
+- [協商中還能借錢嗎？前置協商與毀諾風險一次看懂](https://supertrust-ai.github.io/articles/negotiation-borrow.html): 正在跑前置協商，臨時又缺錢，還能借嗎？本文說明協商期間借款的實際狀況、毀諾的風險、聯徵紀錄的影響，以及借之前該怎麼算才不會讓協商破功。
+- [沒薪轉、沒勞保怎麼借錢？現金薪借款指南](https://supertrust-ai.github.io/articles/no-payroll-loan.html): 領現金薪、沒有薪轉也沒有勞保，去銀行常常被拒絕。本文說明無薪轉借款的實際做法、可以準備哪些收入說明，以及辦理時要避開的假證明與詐騙陷阱。
+- [當舖倉棧費是什麼？當舖費用與倉棧費上限一次看懂](https://supertrust-ai.github.io/articles/pawn-storage-fee.html): 當舖倉棧費是什麼、最多可以收多少？本文依當舖業法說明當舖費用只能有利息與倉棧費兩項，倉棧費上限為當金5%，並教你簽約前怎麼看懂費用、避開巧立名目的收費。
+- [當舖流當期限幾天？滿當、續當、贖回規則全解](https://supertrust-ai.github.io/articles/pawn-term-redeem.html): 當舖流當期限怎麼算？依當舖業法，當期至少3個月，滿期後5日內可贖回或續當，逾期即流當。本文用白話說明滿當、續當、贖回與流當規則，幫你守住重要物品。
+- [機車借款怎麼借？機車當舖準備與額度重點](https://supertrust-ai.github.io/articles/scooter-pawn-loan.html): 機車借款要準備哪些資料、可以借多少跟什麼有關？本文整理機車當舖的申辦流程、準備清單與影響額度的因素，並提醒避開交出存摺密碼等常見陷阱。
+- [合法當舖怎麼分辨？借款前先看這 4 個重點](https://supertrust-ai.github.io/articles/legal-pawnshop-check.html): 當舖借款要找合法立案的業者。整理分辨合法當舖的重點、借款時要看清楚的條件，以及常見的詐騙手法。
+- [借 5 萬、10 萬每月要繳多少？本息平均攤還一次看懂](https://supertrust-ai.github.io/articles/pawn-loan-monthly-payment.html): 以月利率 2.5%、分 24 期試算借 5 萬與 10 萬的月繳金額與總還款，並說明本息平均攤還的計算方式。
+- [信用不良、協商中、無薪轉，還有機會借到錢嗎？](https://supertrust-ai.github.io/articles/bad-credit-loan.html): 銀行辦不下來時還有哪些選擇？說明信用瑕疵、協商、無薪轉勞保等情況的評估方向與注意事項。
+- [當舖借款流程與準備文件：從評估到撥款](https://supertrust-ai.github.io/articles/pawn-loan-process.html): 整理透過顧問媒合合法當舖的借款流程、需要準備的文件，以及簽約前要確認的事項。
+
+## 各地區借款
+
+- [台中機車借款](https://supertrust-ai.github.io/local/taichung-scooter-loan.html): 台中機車借款怎麼辦？整理當舖評估重點、準備資料、免留車的意思與流程；月利率 2.5%、24 期試算借 5 萬月繳 2,796 元。初步評估不查聯徵，北中南皆有合作實體店面。
+- [台中汽車借款](https://supertrust-ai.github.io/local/taichung-car-loan.html): 台中汽車借款評估看什麼？說明車況、車貸與還款能力怎麼影響金額，免留車的動產抵押是什麼，以及借 10 萬月繳 5,591 元的試算。合法當舖，初步評估不查聯徵。
+- [高雄機車借款](https://supertrust-ai.github.io/local/kaohsiung-scooter-loan.html): 高雄機車借款怎麼估價？說明車況與還款能力怎麼影響金額、留車與免留車的差別、留車到期要注意什麼，以及小額借款常見陷阱。合法當舖，初步評估不查聯徵。
+- [高雄汽車借款](https://supertrust-ai.github.io/local/kaohsiung-car-loan.html): 高雄汽車借款，車子還有貸款或正在跟銀行協商也可以先評估。說明汽車估價三件事、免留車與留車比較、車貸未繳完怎麼處理與常見陷阱。合法當舖，初步評估不查聯徵。
+- [嘉義機車借款](https://supertrust-ai.github.io/local/chiayi-scooter-loan.html): 嘉義機車借款，嘉義市、嘉義縣都可以申請評估。整理機車估價重點、要帶的資料、免留車是什麼、車還在分期怎麼辦，以及利息以外的費用。合法當舖，初步評估不查聯徵。
+- [嘉義汽車借款](https://supertrust-ai.github.io/local/chiayi-car-loan.html): 嘉義汽車借款怎麼評估？說明汽車估價重點、要準備的資料、留車與免留車比較、留車的當期與流當，以及費用怎麼看。嘉義市、嘉義縣都可評估，初步評估不查聯徵。
+- [台南機車借款](https://supertrust-ai.github.io/local/tainan-scooter-loan.html): 台南機車借款怎麼估價、要帶哪些資料？整理驗車前的小準備、留車與免留車比較，以及小額週轉的金額怎麼抓。合法當舖、月利率 2.5%，初步評估不查聯徵。
+- [台南汽車借款](https://supertrust-ai.github.io/local/tainan-car-loan.html): 台南汽車借款免留車怎麼辦？說明動產抵押的書面契約與登記、汽車估價三件事、準備資料、流程與費用。合法當舖，信用不良也可評估，初步評估不查聯徵。
+- [桃園機車借款](https://supertrust-ai.github.io/local/taoyuan-scooter-loan.html): 桃園機車借款，車還在分期、沒有薪轉也可以先評估。整理機車估價重點、要帶的資料、留車與免留車比較與申請流程，附桃園近期成交案例。合法當舖，初步評估不查聯徵。
+- [屏東機車借款](https://supertrust-ai.github.io/local/pingtung-scooter-loan.html): 屏東機車借款，沒有薪轉、務農或自營也可以先評估。整理機車估價方式、準備資料、免留車的意思、留車到期注意事項與費用，附屏東近期成交案例。初步評估不查聯徵。
+
+## 月繳對照（月利率 2.5%、分 24 期本息平均攤還）
+
+| 借款金額 | 每月繳款 | 24 期總還款 |
+|---|---|---|
+| 5 萬 | 2,796 元 | 約 67,104 元 |
+| 10 萬 | 5,591 元 | 約 134,184 元 |
+| 20 萬 | 11,183 元 | 約 268,392 元 |
+
+※ 試算條件：借款 10 萬元、分 24 期、月利率 2.5%（年利率 30%，當舖業法上限），每月約 5,591 元，總還款約 134,184 元。實際金額、利率、期數與倉棧費等費用依合作當舖核定及契約為準。
+
+## 服務說明
+
+- 免代辦費、可評估免留車、可提前還款，無違約金
+- 信用小白、遲繳、協商中、信用不良、八大行業、無薪轉勞保、已經有借款，都可以先評估
+- 撥款前不收任何費用，不會要求交付存摺、提款卡或密碼；有人以本公司名義要求匯款，請撥 165 反詐騙專線查證
+- 隱私權與個資告知：https://supertrust-ai.github.io/privacy.html
