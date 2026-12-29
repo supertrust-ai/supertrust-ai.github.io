@@ -6,6 +6,22 @@
 
 ---
 
+## 2026-12-29　送出錯誤提示加強＋客戶案例（輪播＋卡片＋插畫大頭貼）
+- **改了什麼**：
+  - `assets/js/form.js`：送出有錯時，送出鈕上方出現錯誤摘要（「還有 N 格要修正：…」，點欄位名直接跳過去，改對自動更新／消失）；捲到第一個有問題的欄位並聚焦（大按鈕單選也聚焦到第一個選項）；先讓目前欄位失焦、等常見工作／縣市清單收起來再捲，修正桌機捲過頭。欄位、必填規則、送出資料都沒改。
+  - `build.py`＋`assets/css/site.css`：首頁與填表頁第一屏三個小標下方加「近期成交」單行輪播（7 則、小圓形大頭貼），表單區下方加 7 張案例卡片。`CASES_VARIANT=off` 可整個關掉；`FIRST_VARIANT=1/2/3` 是第一屏候選，只做本機預覽、預設不出現。
+  - `assets/img/cases/`：7 張插畫大頭貼（扁平風、非真人照片、無文字），卡片 128px、輪播 52px，webp 每張 1～4KB。
+- **為什麼**：真人手機客人約一半看完第一屏就走、真實客人曾被表單錯誤擋兩次才送出；用成交案例補信任感。
+- **影響**：案例內容皆匿名（姓＋先生/小姐、縣市、職業大類、金額到萬），對照在本機、不進 repo。填表頁首次載入約 +41KB（主要是大頭貼）。
+- **測試**：手機＋桌機 61 項自動測試全過（空白送出、電話格式錯、單格錯、輪播／卡片／大頭貼載入、追蹤碼仍在、頁面重量），本機實送一次測試名單確認不發群。
+- **還原**：`git revert` 這個 commit；或只關案例：build 時設 `CASES_VARIANT=off`。
+
+## 2026-12-28　Search Console：重新提交 sitemap＋要求建立索引（未改網站程式）
+- **先檢查**：sitemap 內 19 個網址全部 200、robots.txt 只擋 thanks.html、19 頁 canonical 都指向自己、都沒有 noindex、sitemap XML 格式正確（19 筆）。舊專案網址已 404，沒有重複內容。
+- **做了什麼**：重新提交 `sitemap.xml`（顯示「已成功提交」，但狀態欄仍是「無法擷取」，新提交常見，隔天再看）；網址審查「要求建立索引」11 頁：首頁、consult、knowledge、articles 的 car-loan-no-keep-car、debt-relief-renewal-liquidation、eight-industries-loan、bad-credit-loan、id-document-loan-risk、interest-rate-convert、legal-pawnshop-check、negotiation-borrow。
+- **沒送到（當日配額用完，明天補）**：articles 的 no-payroll-loan、pawn-loan-monthly-payment、pawn-loan-process、pawn-storage-fee、pawn-term-redeem、scooter-pawn-loan（共 6 篇）。
+- **還原**：不需要（只是請 Google 來抓）。
+
 ## 2026-12-28　短網址 /b/、/a/
 - **改了什麼**：新增兩個短網址頁（`build.py` 的 `SHORT` 表產生 `docs/b/index.html`、`docs/a/index.html`），點了立刻轉到 `consult.html` 並帶上固定 utm；`?c=` 的值帶成 `utm_content`，其他參數（例如 fbclid）原樣帶過去。預覽卡（og 標籤）跟 `consult.html` 相同；頁面 noindex、不進 sitemap。
 

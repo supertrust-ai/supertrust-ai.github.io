@@ -141,6 +141,8 @@ label.f small,span.f small{font-weight:400;color:var(--muted)}
 .inp.bad{border-color:var(--red)}
 .err{color:var(--red);font-size:13px;margin-top:4px;display:none}
 .bad + .err,.show{display:block}
+.err-sum{margin:14px 0 10px;padding:10px 12px;border:1px solid var(--red);border-left-width:4px;border-radius:10px;background:#fff5f2;color:#9a2b14;font-size:14px;line-height:1.7}
+.err-sum b{color:var(--red)}.err-sum a{color:#9a2b14;text-decoration:underline;font-weight:700}
 textarea.inp{min-height:96px;resize:vertical}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:18px 0}
 .consent input{margin-top:5px;width:18px;height:18px;flex:none}
@@ -388,3 +390,20 @@ textarea.inp{min-height:96px;resize:vertical}
   .sug-btn{min-height:44px;font-size:15.5px}
 }
 .combo-list li[hidden]{display:none}
+/* 2026-12-29 客戶案例：第一屏輪播＋下方卡片（大頭貼為插畫） */
+.cases .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.case{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.case .av{flex:none;width:64px;height:64px;border-radius:50%;background:#eef4fb}
+.case .cb{flex:1;min-width:0}
+.case .who{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.case .who b{color:var(--navy);font-size:16px}.case .amt{color:var(--red);font-weight:900;font-size:18px;white-space:nowrap}
+.case .meta{font-size:13px;color:var(--muted);margin-bottom:6px}.case p{margin:0;font-size:15px;line-height:1.6}
+.ticker{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:5px 10px;margin:10px 0 0;font-size:14px;overflow:hidden}
+.ticker .lb{flex:none;background:var(--red);color:#fff;border-radius:6px;padding:1px 8px;font-weight:800;font-size:12px}
+.ticker .win{position:relative;height:28px;overflow:hidden;flex:1;min-width:0}
+.ticker ul{list-style:none;margin:0;padding:0;animation:tk 21s steps(1) infinite}
+.ticker li{display:flex;align-items:center;gap:6px;height:28px;color:var(--ink)}
+.ticker li img{flex:none;width:26px;height:26px;border-radius:50%;background:#eef4fb}
+.ticker li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes tk{0%{transform:translateY(0)}14.28%{transform:translateY(-28px)}28.57%{transform:translateY(-56px)}42.85%{transform:translateY(-84px)}57.14%{transform:translateY(-112px)}71.42%{transform:translateY(-140px)}85.71%{transform:translateY(-168px)}}
+@media (prefers-reduced-motion:reduce){.ticker ul{animation:none}}

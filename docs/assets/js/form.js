@@ -35,6 +35,29 @@
     }
     return ok === true;
   }
+  // 2026-12-29：送出按鈕上方的錯誤摘要（「還有 N 格要修正：姓名、手機號碼…」），點欄位名直接跳過去；改對了自動更新／消失
+  var sum = null, sumOn = false;
+  var labelOf = function (n) { if (n === 'agree') return '勾選同意個資告知'; var bx = boxOf(n), l = bx && bx.querySelector('label.f, .f'); return l ? l.textContent.replace(/[＊*]|（.*?）|\(.*?\)/g, '').trim() : n; };
+  function showSum(bad) {
+    if (!sum) { sum = document.createElement('div'); sum.className = 'err-sum'; sum.setAttribute('role', 'alert'); var sb = f.querySelector('.submit'); sb.parentNode.insertBefore(sum, sb); }
+    sumOn = bad.length > 0; sum.hidden = !sumOn; if (!sumOn) { sum.innerHTML = ''; return; }
+    sum.innerHTML = '還有 <b>' + bad.length + '</b> 格要修正：' + bad.map(function (n) { return '<a href="#" data-go="' + n + '">' + labelOf(n) + '</a>'; }).join('、');
+  }
+  // 捲到某一格並聚焦：先讓目前欄位失焦、等工作建議／縣市清單收起來（版面會縮）再算位置，不然會捲過頭
+  function goField(n) {
+    var bx = boxOf(n); if (!bx) return;
+    var go = function () {
+      var fc = n === 'county' ? cIn : bx.querySelector('input:not([type=radio]):not([type=hidden]),select,textarea') || bx.querySelector('input[type=radio]');
+      try { window.scrollTo({ top: scrollY + bx.getBoundingClientRect().top - Math.round(innerHeight * 0.22), behavior: 'smooth' }); } catch (x) { bx.scrollIntoView(); }
+      if (fc) try { fc.focus({ preventScroll: true }); } catch (x) {}
+    };
+    var a = document.activeElement; if (a && a !== document.body && f.contains(a)) { try { a.blur(); } catch (x) {} setTimeout(go, 230); } else go();
+  }
+  f.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); goField(a.getAttribute('data-go'));
+  });
+  var reSum = function () { if (sumOn) setTimeout(function () { showSum(Object.keys(rules).filter(function (n) { return rules[n](val(n)) !== true; })); }, 0); };
+  f.addEventListener('change', reSum); f.addEventListener('input', reSum);
   f.addEventListener('focusin', function () { if (!started) { started = true; track('form_start', { page: location.pathname }); } });
   f.addEventListener('change', function (e) {
     var n = e.target.name; if (n === 'bm' || n === 'bd') n = 'by';
@@ -147,9 +170,11 @@
     if (sending) return;   // 防連點
     if (combo) combo.resolve();
     var bad = Object.keys(rules).filter(function (n) { return !check(n); });
+    showSum(bad);
     if (bad.length) {
       track('form_error', { fields: bad.join(',') });
-      var bx = boxOf(bad[0]); if (bx) { bx.scrollIntoView({ behavior: 'smooth', block: 'center' }); var fc = bx.querySelector('input:not([type=radio]),select,textarea'); if (fc) try { fc.focus({ preventScroll: true }); } catch (x) {} }
+      // 2026-12-29：捲到第一個有問題的欄位並聚焦（單選大按鈕也聚焦到第一個選項；手機扣掉頂部固定頁首）
+      goField(bad[0]);
       return;
     }
     if ($('website').value || Date.now() - t0 < 4000) { location.href = 'thanks.html'; return; }   // 自動灌單：蜜罐有填或 4 秒內送出 → 假裝成功、不送

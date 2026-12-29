@@ -4,6 +4,10 @@ import site_config as C
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "docs")   # GitHub Pages 從 main 分支的 /docs 發布
+# 2026-12-28 客戶案例候選（待老闆挑）：CASES_VARIANT=A/B 才會出現；SITE_OUT 可改輸出到別的資料夾做本機預覽。兩個都沒設＝跟原本完全一樣
+CASES_VARIANT = os.environ.get("CASES_VARIANT", "A").upper()   # 2026-12-29 老闆選 A（輪播＋卡片）；設 CASES_VARIANT=off 可整個關掉
+FIRST_VARIANT = os.environ.get("FIRST_VARIANT", "")   # 2026-12-29 第一屏候選 1/2/3（只做本機預覽，不上線）
+if os.environ.get("SITE_OUT"): OUT = os.path.join(ROOT, os.environ["SITE_OUT"])
 TODAY = datetime.date.today().isoformat()
 import hashlib   # 2026-12-23：css／js 版本號改用內容雜湊（同一天改兩次時，舊快取的 form.js 配新 HTML 會壞表單）
 VER = hashlib.md5(b"".join(open(os.path.join(ROOT, "assets", d, n), "rb").read() for d, n in [("css", "site.css"), ("js", "site.js"), ("js", "form.js"), ("js", "form2.js")])).hexdigest()[:8]
@@ -131,14 +135,48 @@ def hero(img, h1, lead, p, cta=None):
     b = f'<a class="btn" href="{cta[0]}" data-cta="hero">{cta[1]} <span class="arr"></span></a>' if cta else ""
     return f'<section class="hero" style="--hero:url(../img/{img})"><div class="wrap"><h1>{h1}</h1><p class="lead">{lead}</p><p>{p}</p>{b}</div></section>'
 
-def hero_form(img, h1, lead, points, note=""):
+def hero_form(img, h1, lead, points, note="", fv=""):
     sv = lambda i: ic(i).replace("<svg", '<svg width="22" height="22"')
     pts = "".join(f'<li>{sv(i)}<span><b>{t.split("，")[0]}</b><small>，{t.split("，")[1]}</small></span></li>' for i, t in points)
     # 2026-12-23 RWD：手機／平板（≤820）順序＝標題＋一句說明＋重點一行 → 表單 → 月繳表與揭露（hf-more 用 grid-area 排到表單下面；桌機仍在左欄）
+    head = f'<h1>{h1}</h1><p class="lead">{lead}</p><ul class="hf-points">{pts}</ul>'
+    if fv:   # 2026-12-29 第一屏候選（本機預覽用；月付數字只用 PLANS 既有的）
+        payl = "｜".join(f"借 {a}月繳 <b>{m}</b> 元" for a, m, t in PLANS)
+        fvcss = '<style>.fv-lead{font-size:17px;font-weight:800;color:var(--navy);margin:4px 0 6px;line-height:1.5}.fv-lead em{font-style:normal;color:var(--red)}.fv-pay{margin:6px 0 0;font-size:14px;color:var(--ink);background:#eef4fb;border-radius:8px;padding:5px 10px}.fv-pay b{color:var(--red)}.fv-steps{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 0;padding:0;list-style:none;font-size:14px;font-weight:700;color:var(--navy)}.fv-steps li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:2px 10px}.fv-steps i{font-style:normal;color:var(--red);margin-right:3px}</style>'
+        if fv == "1":
+            head = f'<h1>{h1}</h1><p class="fv-lead"><em>填 1 分鐘</em>、<em>不查聯徵</em>，專人依您選的時段回電<br>免費評估，聽完條件再決定</p><ul class="hf-points">{pts}</ul>'
+        elif fv == "2":
+            head = f'<h1>{h1}</h1><p class="fv-lead">填 1 分鐘、不查聯徵、專人回電</p><p class="fv-pay">{payl}<sup>※</sup></p>'
+        elif fv == "3":
+            head = f'<h1>{h1}</h1><ul class="fv-steps"><li><i>1</i>填 1 分鐘・不查聯徵</li><li><i>2</i>專人回電</li><li><i>3</i>條件說清楚再決定</li></ul><p class="fv-pay">{payl}<sup>※</sup></p>'
+        head = fvcss + head
     return f'''<section class="hero-form" id="form"><div class="wrap hf-grid">
-<div class="hf-text"><h1>{h1}</h1><p class="lead">{lead}</p><ul class="hf-points">{pts}</ul></div>
+<div class="hf-text">{head}{cases_ticker()}</div>
 <div class="hf-form">{lead_form()}</div>
 <div class="hf-more">{(pay_table("hf-table") + '<p class="rate-note">※ ' + note + '</p>') if note else f'<img class="hf-photo" src="assets/img/{img}" alt="" width="1376" height="768">'}</div></div></section>'''
+
+# ---------- 客戶案例（2026-12-28 候選；全部匿名，對照檔在本機、不進 repo） ----------
+# (縣市, 稱呼, 職業大類, 當品, 金額, 一兩句說明)
+# (縣市, 稱呼, 職業大類, 當品, 金額, 一兩句說明, 大頭貼檔名)；大頭貼是插畫（非真人照片），依追蹤表年齡層＋職業生成
+CASES = [
+    ("高雄", "柯先生", "上班族", "汽車", "4 萬", "跟銀行協商中、車子也還有貸款，問了好幾家都說不行；用汽車評估，借到 4 萬。", "c1"),
+    ("台北", "張先生", "業務", "", "17 萬", "做業務工作、收入穩定，沒有當品也可以評估；這次借 17 萬，主要幫他把其他小額負債整合起來，每月要繳的錢降低很多。", "c2"),
+    ("新北", "杜小姐", "內勤上班族", "", "3 萬", "原本有一筆小額欠款，這次借 3 萬，也順便把那筆 1 萬清掉。", "c3"),
+    ("台中", "唐先生", "餐飲業", "汽車", "10 萬", "在餐飲業工作，用汽車評估，借到 10 萬。", "c4"),
+    ("桃園", "方先生", "工廠技術人員", "機車", "5 萬", "原本想借 10 萬，評估後用機車借 5 萬。", "c5"),
+    ("高雄", "許先生", "退休", "黃金", "3 萬", "已經退休，用自己的黃金評估，借到 3 萬。", "c6"),
+    ("屏東", "張先生", "務農", "機車", "4 萬", "務農，用機車評估，借到 4 萬。", "c7"),
+]
+
+def cases_section(h="近期成交案例"):
+    if CASES_VARIANT not in ("A", "B"): return ""
+    cards = "".join(f'<div class="case"><img class="av" src="assets/img/cases/{im}.webp" alt="" width="64" height="64" loading="lazy" decoding="async"><div class="cb"><div class="who"><b>{c} {n}</b><span class="amt">{a}</span></div><div class="meta">{j}{("・" + p) if p else ""}</div><p>{t}</p></div></div>' for c, n, j, p, a, t, im in CASES)
+    return f'<section class="cases"><div class="wrap"><h2 class="h2">{h}</h2><div class="grid">{cards}</div></div></section>'
+
+def cases_ticker():
+    if CASES_VARIANT != "A": return ""
+    items = "".join(f'<li><img src="assets/img/cases/{im}-s.webp" alt="" width="26" height="26" {"fetchpriority=high" if k == 0 else "loading=lazy"} decoding="async"><span>{c} {n}　{p or j}　{a} 已撥款</span></li>' for k, (c, n, j, p, a, t, im) in enumerate(CASES))
+    return f'<div class="ticker" aria-label="近期成交"><span class="lb">近期成交</span><div class="win"><ul>{items}</ul></div></div>'
 
 PLANS = [("5 萬", "2,796", "67,104"), ("10 萬", "5,591", "134,184")]
 def pay_table(cls=""):
@@ -257,7 +295,7 @@ def build():
     body = hero_form("hero-debt.jpg", "全台合法當舖媒合", "困難件、棘手件都可以評估<br>借 10 萬，月繳 5,591 元<sup>※</sup>", [("shield", "合法當舖，立案依法經營"), ("lock", "不查聯徵，初步評估不留紀錄"), ("phone", "免費評估，聽完條件再決定")], note=C.RATE_NOTE)
     tags = ["信用小白", "遲繳", "無薪轉勞保", "協商中", "信用不良", "已經有借款", "八大行業", "銀行辦不下來"]
     body += f'''<section class="warn-band"><div class="wrap"><p>這是<b>合法當舖</b>的借款，利息公開、皆為低利息。</p></div></section>
-<section><div class="wrap"><h2 class="h2">銀行辦不下來、到處借不到怎麼辦？</h2><p class="intro">這些情況都可以先評估看看：</p>
+{cases_section()}<section><div class="wrap"><h2 class="h2">銀行辦不下來、到處借不到怎麼辦？</h2><p class="intro">這些情況都可以先評估看看：</p>
 <div class="tags">{"".join(f'<span>{t}</span>' for t in tags)}</div>
 <div class="grid g2 who"><div class="card"><b>滿 20 歲、有工作，就可以幫您評估</b></div><div class="card"><b>全程專人協助，幫您找適合的合法當舖</b></div></div></div></section>
 <section class="alt"><div class="wrap"><h2 class="h2">方案重點</h2><div class="grid g3">{"".join(f'<div class="card icon-card">{ic(i)}<b>{t}</b><span>{x}</span></div>' for i, t, x in [("shield", "合法立案當舖", "利率 2.5% 照規定走，不會亂收"), ("coins", "免代辦費、免留車、免抵押", "借款前條件都先說清楚"), ("file-check", "信用不良、已經有借也可以評估", "協商、八大、無薪轉也可以先問"), ("pin", "北中南皆有實體店面", "全台合法當舖就近服務"), ("clock", "可提前還款，無違約金", "手頭寬裕可以提早還清"), ("calendar", "分 24 期月繳", "借 10 萬每月 5,591 元、借 5 萬每月 2,796 元")])}</div></div></section>
@@ -319,7 +357,8 @@ def build():
     W("about.html", page("about.html", f"關於我們｜{B}", f"{B}專門媒合全台合法立案當舖，結合 AI 初步分析與真人顧問，信用不良、協商、無薪轉都可評估，條件說清楚、不強迫。", body, "about.html", [crumbs_ld([("首頁", ""), ("關於我們", "about.html")])], "hero-about.jpg"))
 
     # ===== 預約真人顧問（表單） =====
-    body = hero_form("hero-consult.jpg", "預約真人顧問", "免費評估，聽完條件再決定<br>滿 20 歲、有工作就可以評估", [("shield", "合法當舖，立案依法經營"), ("lock", "不查聯徵，初步評估不留紀錄"), ("phone", "專人聯繫，依您選的時段")], note=C.RATE_NOTE)
+    body = hero_form("hero-consult.jpg", "預約真人顧問", "免費評估，聽完條件再決定<br>滿 20 歲、有工作就可以評估", [("shield", "合法當舖，立案依法經營"), ("lock", "不查聯徵，初步評估不留紀錄"), ("phone", "專人聯繫，依您選的時段")], note=C.RATE_NOTE, fv=FIRST_VARIANT)
+    body += cases_section()
     body += f'''<section class="alt"><div class="wrap"><h2 class="h2">諮詢流程</h2><div class="steps s3">{"".join(f'<div class="step"><div class="num">{n}</div><b>{t}</b><span>{s}</span></div>' for n, t, s in [(1, "填表免費評估", "約 1 分鐘，不查聯徵"), (2, "專人聯繫", "依您選的時段說明可行方向"), (3, "媒合合法當舖", "條件說清楚，您確認後再辦")])}</div></div></section>
 <section><div class="wrap"><h2 class="h2">諮詢前的小提醒</h2><ul class="check"><li>這是合法當舖的借款，利息公開、皆為低利息</li><li>先想好需要的金額與每月能負擔的繳款，評估會更快</li><li>送出後由專人依您選的時段聯繫，請留意來電（可能顯示為未知號碼）</li><li>我們不會要求您交付存摺、提款卡或密碼，也不會在諮詢前收取任何費用</li></ul></div></section>'''
     W("consult.html", page("consult.html", f"預約真人顧問｜免費諮詢｜{B}", "線上預約真人顧問，免費評估合法當舖借款。滿 20 歲、有工作即可評估，初步評估不查聯徵，聽完條件再決定。",
